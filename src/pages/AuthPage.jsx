@@ -7,11 +7,12 @@ import {
   LockKeyhole,
   Mail,
   Check,
-  PawPrint,
   Stethoscope,
   UserPen,
   Hospital,
   IdCard,
+  Building2,
+  MapPin,
 } from "lucide-react";
 
 function tabClass({ isActive }) {
@@ -19,6 +20,36 @@ function tabClass({ isActive }) {
 
   return `${base} ${isActive ? "bg-sage-700 text-white" : "text-sage-700"}`;
 }
+
+const authCopy = {
+  login: {
+    title: "Good to see you again.",
+    lead: "Log in to pick up your records, dates and notes right where you left them.",
+    benefits: [
+      "Your records, exactly where you left them",
+      "Upcoming vaccines and visits at a glance",
+      "Sharing always stays in the owner's hands",
+    ],
+  },
+  owner: {
+    title: "Let's get to know your pet.",
+    lead: "Create your account, add your pet, and keep vaccines, visits and notes together.",
+    benefits: [
+      "One profile per pet, for as many pets as you have",
+      "Vaccine and visit dates in one calendar",
+      "Find nearby vets when you're away from your usual clinic",
+    ],
+  },
+  vet: {
+    title: "Welcome, doctor.",
+    lead: "Create a veterinarian account to review the records owners share and add notes after each visit.",
+    benefits: [
+      "Records open only with the owner's permission",
+      "Visit notes go straight into the pet's timeline",
+      "Everything an owner shares, in one readable history",
+    ],
+  },
+};
 
 export default function AuthPage() {
   const { pathname } = useLocation();
@@ -29,7 +60,9 @@ export default function AuthPage() {
   const [loginStatus, setLoginStatus] = useState("");
 
   const [signupRole, setSignupRole] = useState("owner");
+  const copy = authCopy[isSignUp ? signupRole : "login"];
   const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [signupStatus, setSignupStatus] = useState("");
 
   function handleLoginSubmit(event) {
     event.preventDefault();
@@ -69,8 +102,27 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
-      <header className="bg-page">
+    <div className="relative isolate min-h-dvh bg-page text-ink">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      >
+        <div className="absolute -left-40 -top-44 size-[28rem] rounded-full bg-sage-200/55 lg:size-[36rem]" />
+        <div className="absolute -bottom-44 -right-44 size-[30rem] rounded-full bg-sage-300/25 lg:size-[38rem]" />
+
+        {[
+          "left-[44%] top-28 size-9 -rotate-12 bg-paw-300/65",
+          "right-[3%] top-[48%] size-10 rotate-12 bg-sage-400/55",
+          "bottom-24 left-[8%] size-9 -rotate-12 bg-sage-400/50",
+        ].map((position) => (
+          <span
+            key={position}
+            className={`absolute hidden lg:block ${position}`}
+            style={{ mask: 'url("/paw.svg") center / contain no-repeat' }}
+          />
+        ))}
+      </div>
+      <header className="bg-transparent">
         <div
           aria-hidden="true"
           className="h-1 bg-linear-to-r from-sage-400 to-sage-600"
@@ -100,26 +152,33 @@ export default function AuthPage() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto grid max-w-[30rem] gap-6 px-[max(1rem,env(safe-area-inset-left))] pb-[max(2rem,env(safe-area-inset-bottom))] pr-[max(1rem,env(safe-area-inset-right))] pt-6 lg:max-w-6xl lg:grid-cols-2 lg:items-center lg:gap-12 lg:pt-20">
-        <section aria-labelledby="auth-title">
+      <main className="mx-auto grid max-w-[30rem] gap-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 md:max-w-[38rem] lg:max-w-7xl lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12 lg:px-8 lg:pt-10 2xl:max-w-[88rem]">
+        <section aria-labelledby="auth-title" className="lg:pt-36">
           <h1
             id="auth-title"
-            className="text-[2.1rem] font-bold leading-tight tracking-tight lg:text-5xl"
+            className="text-[2rem] font-bold leading-tight tracking-tight text-sage-800 lg:text-[2.75rem]"
           >
-            {isSignUp ? "Hello, new friend." : "Welcome back."}
-            <span className="block text-sage-700">
-              {isSignUp ? "Let's set up your pet." : "Your pets are waiting."}
-            </span>
+            {copy.title}
           </h1>
-
           <p className="mt-3 max-w-[32rem] leading-relaxed text-ink-soft lg:text-lg">
-            {isSignUp
-              ? "Create your account and keep your pet's health records in one place."
-              : "Pet owners and veterinarians log in here to pick up where they left off."}
+            {copy.lead}
           </p>
-        </section>
 
-        <div className="relative mt-20 w-full max-w-[28rem] justify-self-center lg:mt-32">
+          <ul className="mt-7 hidden space-y-3 lg:block">
+            {copy.benefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="flex items-center gap-3 text-ink-soft"
+              >
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sage-700 text-white">
+                  <Check aria-hidden="true" className="size-4" />
+                </span>
+                {benefit}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="relative mt-20 w-full max-w-[28rem] justify-self-center md:max-w-[36rem] lg:mt-32 lg:max-w-[40rem] lg:justify-self-end">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-14 right-4 size-32 rounded-full bg-paw-200/45 lg:-top-24 lg:size-52"
@@ -139,7 +198,10 @@ export default function AuthPage() {
               className="h-[0.4rem] bg-linear-to-r from-sage-400 to-sage-700"
             />
             <div className="px-5 pb-6 pt-14 lg:px-8 lg:pt-16">
-              <h2 id="auth-card-title" className="text-2xl font-bold">
+              <h2
+                id="auth-card-title"
+                className="text-[1.75rem] font-bold leading-tight tracking-tight text-sage-800 lg:text-[2rem]"
+              >
                 {isSignUp ? "Create account" : "Log in"}
               </h2>
               <nav
@@ -287,7 +349,8 @@ export default function AuthPage() {
                     type="submit"
                     className="mt-3 flex min-h-[3.25rem] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sage-700 px-4 font-bold text-white hover:bg-sage-800"
                   >
-                    Log in
+                    <img src="/paw.svg" alt="" className="size-5 shrink-0" />
+                    <span>Log in</span>
                   </button>
                   <p role="status" className="mt-2 text-sm text-ink-soft">
                     {loginStatus}
@@ -304,7 +367,15 @@ export default function AuthPage() {
                 </form>
               )}
               {isSignUp && (
-                <form onSubmit={(event) => event.preventDefault()}>
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setSignupStatus(
+                      "This is a design preview. Sign up is not connected yet.",
+                    );
+                  }}
+                  onChange={() => setSignupStatus("")}
+                >
                   <fieldset className="mt-5 min-w-0">
                     <legend className="mb-3 text-base font-bold leading-tight text-ink">
                       I’m signing up as
@@ -315,7 +386,6 @@ export default function AuthPage() {
                           value: "owner",
                           title: "Pet owner",
                           description: "Keep my pet's records",
-                          Icon: PawPrint,
                         },
                         {
                           value: "vet",
@@ -339,7 +409,17 @@ export default function AuthPage() {
 
                           <span className="flex h-full min-h-[4.75rem] flex-col gap-1 rounded-2xl bg-sage-50 p-2.5 text-sage-700 ring-1 ring-inset ring-sage-700/30 peer-checked:bg-sage-700 peer-checked:text-white peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-sage-700 sm:p-3">
                             <span className="flex items-center justify-between">
-                              <Icon aria-hidden="true" className="size-4" />
+                              {value === "owner" ? (
+                                <span
+                                  aria-hidden="true"
+                                  className="size-4 shrink-0 bg-current"
+                                  style={{
+                                    mask: 'url("/paw.svg") center / contain no-repeat',
+                                  }}
+                                />
+                              ) : (
+                                <Icon aria-hidden="true" className="size-4" />
+                              )}
                               {signupRole === value && (
                                 <Check aria-hidden="true" className="size-4" />
                               )}
@@ -375,6 +455,7 @@ export default function AuthPage() {
                         autoComplete="name"
                         enterKeyHint="next"
                         placeholder="Your full name"
+                        required
                         className="h-[3.25rem] w-full rounded-2xl bg-sage-50 pl-12 pr-4 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
                       />
                     </div>
@@ -461,6 +542,7 @@ export default function AuthPage() {
                         spellCheck={false}
                         enterKeyHint="next"
                         placeholder="you@example.com"
+                        required
                         className="h-[3.25rem] w-full rounded-2xl bg-sage-50 pl-12 pr-4 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
                       />
                     </div>
@@ -486,6 +568,7 @@ export default function AuthPage() {
                         autoComplete="new-password"
                         aria-describedby="signup-password-hint"
                         placeholder="Create a password"
+                        minLength={8}
                         className="h-[3.25rem] w-full rounded-2xl bg-sage-50 pl-12 pr-14 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
                       />
 
@@ -523,15 +606,21 @@ export default function AuthPage() {
                       >
                         City
                       </label>
-                      <input
-                        id="signup-city"
-                        name="city"
-                        type="text"
-                        autoComplete="address-level1"
-                        placeholder="Your city"
-                        required
-                        className="h-[3.25rem] w-full rounded-2xl bg-sage-50 px-4 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
-                      />
+                      <div className="relative">
+                        <Building2
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-sage-700"
+                        />
+                        <input
+                          id="signup-city"
+                          name="city"
+                          type="text"
+                          autoComplete="address-level1"
+                          placeholder="Your city"
+                          required
+                          className="h-[3.25rem] w-full rounded-2xl bg-sage-50 pl-12 pr-3 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
+                        />
+                      </div>
                     </div>
 
                     <div className="min-w-0">
@@ -541,17 +630,44 @@ export default function AuthPage() {
                       >
                         District
                       </label>
-                      <input
-                        id="signup-district"
-                        name="district"
-                        type="text"
-                        autoComplete="address-level2"
-                        placeholder="Your district"
-                        required
-                        className="h-[3.25rem] w-full rounded-2xl bg-sage-50 px-4 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
-                      />
+                      <div className="relative">
+                        <MapPin
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-sage-700"
+                        />
+                        <input
+                          id="signup-district"
+                          name="district"
+                          type="text"
+                          autoComplete="address-level2"
+                          placeholder="Your district"
+                          required
+                          className="h-[3.25rem] w-full rounded-2xl bg-sage-50 pl-12 pr-3 text-base text-ink ring-1 ring-inset ring-sage-700/35 placeholder:text-ink-soft focus:bg-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sage-700"
+                        />
+                      </div>
                     </div>
                   </div>
+                  <button
+                    type="submit"
+                    className="mt-5 flex min-h-[3.25rem] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sage-700 px-4 font-bold text-white hover:bg-sage-800"
+                  >
+                    <img src="/paw.svg" alt="" className="size-5 shrink-0" />
+                    <span>Create account</span>
+                  </button>
+
+                  <p role="status" className="mt-2 text-sm text-ink-soft">
+                    {signupStatus}
+                  </p>
+
+                  <p className="flex flex-wrap items-center justify-center gap-x-2 text-sm text-ink-soft">
+                    Already have an account?
+                    <Link
+                      to="/login"
+                      className="inline-flex min-h-11 items-center rounded-sm font-bold text-sage-700 underline underline-offset-4"
+                    >
+                      Log in
+                    </Link>
+                  </p>
                 </form>
               )}
             </div>
