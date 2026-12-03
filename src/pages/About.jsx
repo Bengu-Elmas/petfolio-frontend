@@ -118,7 +118,7 @@ export default function About() {
           aria-labelledby="team-heading"
           className="pb-12 sm:pb-16 lg:pb-20"
         >
-          <div className="rounded-3xl bg-forest p-6 text-sage-100 sm:p-9 lg:grid lg:grid-cols-12 lg:gap-16 lg:p-12">
+          <div className="rounded-3xl bg-evergreen p-6 text-sage-100 sm:p-9 lg:grid lg:grid-cols-12 lg:gap-16 lg:p-12">
             <div className="lg:col-span-7">
               <h2
                 id="team-heading"
@@ -152,7 +152,9 @@ export default function About() {
                   className="flex items-center gap-3 py-3 text-xl font-medium tracking-[-0.02em] text-white sm:py-4 sm:text-2xl"
                 >
                   <img src="/paw.svg" alt="" className="size-5 shrink-0" />
-                  <span>{name}</span>
+                  <span className="tracking-normal [word-spacing:0.14em]">
+                    {name}
+                  </span>
                 </li>
               ))}
             </ul>

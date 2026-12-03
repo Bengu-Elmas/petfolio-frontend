@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 
-const linkClass = "rounded-lg px-2 py-3 font-bold hover:underline focus-visible:outline-2 focus-visible:outline-white";
+const linkClass =
+  "rounded-lg px-2 py-3 font-bold motion-safe:hover:underline focus-visible:outline-[3px] focus-visible:outline-sage-700 focus-visible:outline-offset-[3px] focus-visible:ring-[3px] focus-visible:ring-white";
 
 const PAD = 24;
 const TAU = Math.PI * 2;
@@ -20,7 +22,6 @@ uniform vec2 uHalf;
 uniform float uRadius;
 uniform float uPx;
 uniform float uSpot;
-uniform vec2 uEntry;
 uniform vec3 uLineColor;
 uniform vec3 uBaseColor;
 uniform float uIntensity;
@@ -61,11 +62,10 @@ void main() {
   float back = lobe(position, uSpot + 0.5);
   float streak = key + back * 0.45;
   float width = max(uThickness * uPx * mix(1.0, max(key, back), 0.6), 0.35);
-  float band = smoothstep(-width - 0.6, -width + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));
+  float band = 1.0 - smoothstep(width - 0.6, width + 0.6, abs(d + 1.5 * uPx));
   float hair = smoothstep(-uPx - 0.6, -uPx + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));
-  float inside = 1.0 - smoothstep(-0.6, 0.6, d);
-  vec2 pool = (p - uEntry) / (uHalf.y * vec2(1.6, 1.1));
-  float glow = streak * 0.2 * exp(-abs(d + width * 0.5) / (5.0 * uPx)) + inside * 0.08 * exp(-dot(pool, pool));
+  float glow = streak * 0.5 * exp(-abs(d + uPx) / (3.0 * uPx));
+  glow *= smoothstep(-5.0 * uPx, -2.0 * uPx, d);
   float light = clamp((band * streak + glow * uGlow) * uIntensity, 0.0, 1.0);
   vec4 base = vec4(uBaseColor, 1.0) * hair * 0.6;
   outColor = vec4(uLineColor, 1.0) * light + base * (1.0 - light);
@@ -77,7 +77,6 @@ const UNIFORMS = [
   "uRadius",
   "uPx",
   "uSpot",
-  "uEntry",
   "uLineColor",
   "uBaseColor",
   "uIntensity",
@@ -108,38 +107,6 @@ const loopPosition = (x, y, halfX, halfY, r) => {
   return wrap(s / Math.max(4 * quarter, 0.0001));
 };
 
-const rimPoint = (position, halfX, halfY, r) => {
-  const innerX = halfX - r;
-  const innerY = halfY - r;
-  const arc = (Math.PI / 2) * r;
-  const quarter = innerX + innerY + arc;
-  let s = wrap(position) * 4 * quarter;
-  let signX = 1;
-  let signY = 1;
-  if (s > 3 * quarter) {
-    s = 4 * quarter - s;
-    signY = -1;
-  } else if (s > 2 * quarter) {
-    s -= 2 * quarter;
-    signX = -1;
-    signY = -1;
-  } else if (s > quarter) {
-    s = 2 * quarter - s;
-    signX = -1;
-  }
-  let x = innerX - (s - innerY - arc);
-  let y = halfY;
-  if (s <= innerY) {
-    x = halfX;
-    y = s;
-  } else if (s <= innerY + arc) {
-    const angle = (s - innerY) / Math.max(r, 0.0001);
-    x = innerX + Math.cos(angle) * r;
-    y = innerY + Math.sin(angle) * r;
-  }
-  return [x * signX, y * signY];
-};
-
 const compile = (gl, type, source) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -167,23 +134,23 @@ const link = (gl) => {
 };
 
 const LoginButton = ({
-  radius = 18,
-  tint = "#0F766E",
+  radius = 9999,
+  tint = "var(--color-evergreen)",
   tintOpacity = 1,
   blur = 0,
-  textColor = "#FFFFFF",
-  lineColor = "#A5F3FC",
-  baseColor = "#115E59",
-  intensity = 1,
-  idleIntensity = 0.35,
-  shineSize = 10,
+  textColor = "white",
+  lineColor = "#c4e3e5",
+  baseColor = "var(--color-evergreen)",
+  intensity = 1.05,
+  idleIntensity = 0.2,
+  shineSize = 16,
   shineFade = 34,
-  thickness = 1.2,
-  glow = 1,
+  thickness = 1.5,
+  glow = 0.65,
   speed = 0.8,
   followMouse = true,
   proximity = 250,
-  autoAnimate = true,
+  autoAnimate = false,
   disabled = false,
   className = "",
   style,
@@ -191,6 +158,7 @@ const LoginButton = ({
 }) => {
   const buttonRef = useRef(null);
   const canvasRef = useRef(null);
+  const fallbackRef = useRef(null);
   const wakeRef = useRef(null);
   const settings = {
     radius: Math.max(0, radius),
@@ -209,7 +177,9 @@ const LoginButton = ({
     disabled,
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -221,9 +191,50 @@ const LoginButton = ({
       depth: false,
       stencil: false,
     });
-    if (!button || !canvas || !gl) return undefined;
-    const program = link(gl);
-    if (!program) return undefined;
+    if (!button || !canvas) return undefined;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const program = gl ? link(gl) : null;
+
+    if (!program) {
+      const fallback = fallbackRef.current;
+      if (!fallback) return undefined;
+
+      const reset = () => {
+        const s = settingsRef.current;
+        fallback.style.opacity =
+          s.autoAnimate && !s.disabled && !motion.matches
+            ? "1"
+            : String(s.idleIntensity);
+      };
+
+      const showNearbyLight = (event) => {
+        const s = settingsRef.current;
+        if (motion.matches || !s.followMouse || s.disabled) return;
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const distance = Math.hypot(
+          Math.max(rect.left - event.clientX, event.clientX - rect.right, 0),
+          Math.max(rect.top - event.clientY, event.clientY - rect.bottom, 0),
+        );
+        const near = clamp(1 - distance / s.proximity, 0, 1);
+        fallback.style.opacity = String(
+          s.idleIntensity + (1 - s.idleIntensity) * near,
+        );
+      };
+
+      reset();
+      wakeRef.current = reset;
+      window.addEventListener("pointermove", showNearbyLight, { passive: true });
+      document.documentElement.addEventListener("pointerleave", reset);
+      motion.addEventListener("change", reset);
+      return () => {
+        wakeRef.current = null;
+        window.removeEventListener("pointermove", showNearbyLight);
+        document.documentElement.removeEventListener("pointerleave", reset);
+        motion.removeEventListener("change", reset);
+      };
+    }
     const uniforms = {};
     for (const name of UNIFORMS)
       uniforms[name] = gl.getUniformLocation(program, name);
@@ -243,8 +254,6 @@ const LoginButton = ({
     const probe = document
       .createElement("canvas")
       .getContext("2d", { willReadFrequently: true });
-    const reduce =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const colors = new Map();
     const view = { width: 1, height: 1, ratio: 1 };
     const pointer = { x: 0, y: 0, known: false };
@@ -259,7 +268,10 @@ const LoginButton = ({
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
         probe.fillStyle = "#000000";
-        probe.fillStyle = value;
+        const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+        probe.fillStyle = token
+          ? getComputedStyle(button).getPropertyValue(token).trim()
+          : value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];
@@ -284,7 +296,7 @@ const LoginButton = ({
     };
 
     const aim = (s) => {
-      if (!s.followMouse || s.disabled || !pointer.known) return null;
+      if (motion.matches || !s.followMouse || s.disabled || !pointer.known) return null;
       const rect = button.getBoundingClientRect();
       const scale = rect.width / view.width || 1;
       const halfX = view.width / 2;
@@ -331,14 +343,7 @@ const LoginButton = ({
         Math.min(s.radius, width / 2, height / 2) * scaleX,
       );
       gl.uniform1f(uniforms.uPx, view.ratio);
-      const r = Math.min(s.radius, width / 2, height / 2);
-      const [rimX, rimY] = rimPoint(state.spot, width / 2, height / 2, r);
-      const pull =
-        1 -
-        Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) /
-          Math.max(Math.hypot(rimX, rimY), 0.0001);
       gl.uniform1f(uniforms.uSpot, state.spot);
-      gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
       gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
       gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
       gl.uniform1f(
@@ -355,6 +360,7 @@ const LoginButton = ({
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
+      if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
     };
 
     const frame = (now) => {
@@ -364,11 +370,11 @@ const LoginButton = ({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const target = aim(s);
-      const spinning = s.autoAnimate && !reduce;
+      const spinning = s.autoAnimate && !s.disabled && !motion.matches;
       const steering = !!target && target.near > 0;
       if (!state.ready) {
         state.spot = restSpot(s);
-        state.level = s.autoAnimate ? 1 : s.idleIntensity;
+        state.level = spinning ? 1 : s.idleIntensity;
         state.ready = true;
       }
       let diff = 0;
@@ -379,7 +385,7 @@ const LoginButton = ({
         diff -= Math.round(diff);
         state.spot = wrap(state.spot + diff * (1 - Math.exp(-dt * 8)));
       }
-      const level = s.autoAnimate
+      const level = spinning
         ? 1
         : s.idleIntensity + (1 - s.idleIntensity) * (target ? target.near : 0);
       state.level += (level - state.level) * (1 - Math.exp(-dt * 7));
@@ -397,6 +403,16 @@ const LoginButton = ({
     const wake = () => {
       if (!raf && visible) raf = requestAnimationFrame(frame);
     };
+
+    const onMotionChange = () => {
+      if (motion.matches) {
+        state.spot = restSpot(settingsRef.current);
+        state.press = 0;
+        state.ready = false;
+      }
+      wake();
+    };
+    motion.addEventListener("change", onMotionChange);
 
     const measure = (entry) => {
       const box = entry?.borderBoxSize?.[0];
@@ -416,6 +432,7 @@ const LoginButton = ({
     };
 
     const onPointerMove = (event) => {
+      if (motion.matches) return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;
@@ -426,7 +443,7 @@ const LoginButton = ({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;
-      if (!settingsRef.current.disabled) state.press = 1;
+      if (!motion.matches && !settingsRef.current.disabled) state.press = 1;
       wake();
     };
 
@@ -464,8 +481,10 @@ const LoginButton = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      canvas.removeAttribute("data-ready");
       resizeObserver.disconnect();
       intersection.disconnect();
+      motion.removeEventListener("change", onMotionChange);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerEnd);
       window.removeEventListener("pointercancel", onPointerEnd);
@@ -489,11 +508,19 @@ const LoginButton = ({
   return (
     <div
       ref={buttonRef}
-      className={`relative isolate inline-flex shrink-0 items-center whitespace-nowrap px-2 text-base leading-none shadow-sm lg:text-lg ${className}`}
+      className={`relative isolate inline-flex shrink-0 items-center whitespace-nowrap px-2 text-base leading-none hover:brightness-[1.04] motion-safe:transition-[filter] motion-safe:duration-200 lg:text-lg ${className}`}
       style={{
         borderRadius: radius,
         color: textColor,
-        backgroundColor: `color-mix(in srgb, ${tint} ${tintOpacity * 100}%, transparent)`,
+        backgroundColor: baseColor,
+        backgroundImage: `linear-gradient(
+          to bottom,
+          color-mix(in srgb, ${baseColor} 78%, var(--color-sage-400)),
+          color-mix(in srgb, ${tint} ${tintOpacity * 100}%, ${baseColor}) 48%,
+          color-mix(in srgb, ${baseColor} 88%, black)
+        )`,
+        boxShadow:
+          `inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(0,0,0,0.18), 0 10px 22px -6px color-mix(in srgb, ${baseColor} 55%, transparent)`,
         backdropFilter: `blur(${blur}px)`,
         ...style,
       }}
@@ -501,13 +528,63 @@ const LoginButton = ({
     >
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute -inset-6 z-[1] block h-[calc(100%+48px)] w-[calc(100%+48px)]"
+        className="peer pointer-events-none absolute -inset-6 z-[1] block h-[calc(100%+48px)] w-[calc(100%+48px)]"
         aria-hidden="true"
       />
+      <svg
+        ref={fallbackRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible peer-data-[ready]:hidden motion-safe:transition-opacity motion-safe:duration-150"
+        style={{
+          opacity: idleIntensity,
+          filter: `drop-shadow(0 0 2px ${lineColor})`,
+        }}
+      >
+        <rect
+          x="2"
+          y="2"
+          rx={Math.max(0, radius - 2)}
+          pathLength="100"
+          fill="none"
+          stroke={lineColor}
+          strokeWidth={settings.thickness}
+          strokeLinecap="round"
+          strokeDasharray="24 76"
+          className="h-[calc(100%-4px)] w-[calc(100%-4px)] motion-safe:hidden"
+        />
+        <rect
+          x="2"
+          y="2"
+          rx={Math.max(0, radius - 2)}
+          pathLength="100"
+          fill="none"
+          stroke={lineColor}
+          strokeWidth={settings.thickness}
+          strokeLinecap="round"
+          strokeDasharray="24 76"
+          className="hidden h-[calc(100%-4px)] w-[calc(100%-4px)] motion-safe:block"
+        >
+          {autoAnimate && speed > 0 && !disabled && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="0"
+              to="-100"
+              dur={`${TAU / speed}s`}
+              repeatCount="indefinite"
+            />
+          )}
+        </rect>
+      </svg>
       <span className="relative z-[2] inline-flex items-center gap-1">
-        <a href="/login" className={linkClass}>Log In</a>
-        <span aria-hidden="true" className="text-white/60">|</span>
-        <a href="/signup" className={linkClass}>Sign Up</a>
+        <Link to="/login" className={linkClass}>
+          Log In
+        </Link>
+        <span aria-hidden="true" className="text-white">
+          |
+        </span>
+        <Link to="/signup" className={linkClass}>
+          Sign Up
+        </Link>
       </span>
     </div>
   );

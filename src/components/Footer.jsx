@@ -48,8 +48,8 @@ function backToTop() {
 
 export default function Footer() {
   return (
-    <footer className="bg-forest font-sans text-base font-normal">
-      <div className="bg-forest text-sage-100">
+    <footer className="bg-evergreen font-sans text-base font-normal">
+      <div className="text-sage-100">
         <div className={container}>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:py-12 lg:grid-cols-12 lg:py-16">
             <div className="col-span-2 lg:col-span-4">
