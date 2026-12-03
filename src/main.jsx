@@ -1,9 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useMatch } from "react-router-dom";
 import App from "./App.jsx";
 import Footer from "./components/Footer.jsx";
 import "./index.css";
+
+function SiteFooter() {
+  const loginRoute = useMatch("/login");
+  const signupRoute = useMatch("/signup");
+
+  return loginRoute || signupRoute ? null : <Footer />;
+}
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -12,7 +19,7 @@ createRoot(document.getElementById("root")).render(
         <div className="flex-1">
           <App />
         </div>
-        <Footer />
+        <SiteFooter />
       </div>
     </BrowserRouter>
   </StrictMode>,

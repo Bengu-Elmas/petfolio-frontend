@@ -1,5 +1,11 @@
 import { useLayoutEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useMatch,
+} from "react-router-dom";
 import Header from "./components/Header";
 import Home from "./pages/Home";
 import Privacy from "./pages/Privacy";
@@ -16,6 +22,7 @@ import RegularCheckups from "./pages/articles/RegularCheckups";
 import CatLitter from "./pages/articles/CatLitter";
 import PetShedding from "./pages/articles/PetShedding";
 import CatNeutering from "./pages/articles/CatNeutering";
+import AuthPage from "./pages/AuthPage";
 
 function Page({ title }) {
   return (
@@ -39,10 +46,13 @@ function ArticleScrollToTop() {
 
 export default function App() {
   const isLoggedIn = false;
+  const loginRoute = useMatch("/login");
+  const signupRoute = useMatch("/signup");
+  const isAuthPage = Boolean(loginRoute || signupRoute);
 
   return (
     <>
-      <Header isLoggedIn={isLoggedIn} />
+      {!isAuthPage && <Header isLoggedIn={isLoggedIn} />}
       <ArticleScrollToTop />
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
@@ -71,8 +81,8 @@ export default function App() {
         <Route path="/articles/cat-litter" element={<CatLitter />} />
         <Route path="/articles/shedding" element={<PetShedding />} />
         <Route path="/articles/neutering" element={<CatNeutering />} />
-        <Route path="/login" element={<Page title="Log In" />} />
-        <Route path="/signup" element={<Page title="Sign Up" />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/signup" element={<AuthPage />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
 
