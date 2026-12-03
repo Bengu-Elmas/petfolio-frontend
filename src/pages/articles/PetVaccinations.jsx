@@ -3,17 +3,17 @@ import { Link } from "react-router-dom";
 
 export default function PetVaccinations() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           Protecting Your Furry Friends: The Essential Role of Vaccinations in
           Pet Health
         </h1>
@@ -21,17 +21,17 @@ export default function PetVaccinations() {
         <img
           src="/articles/asi.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           Open your pet’s vaccination booklet and you’ll find names, dates and
           stickers from past visits. What do they mean, and which date should go
           in your calendar? Understanding what each vaccine protects against is
           a good place to start.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>How vaccines work</h2>
             <p>
@@ -49,7 +49,7 @@ export default function PetVaccinations() {
               broad protection. Other vaccines are recommended according to
               where your pet lives and what they are likely to encounter.
             </p>
-            <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-teal-700">
+            <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-sage-700">
               <li>
                 <strong>Dogs.</strong> Core protection includes distemper,
                 parvovirus and canine adenovirus. If your dog stays at boarding
@@ -118,11 +118,11 @@ export default function PetVaccinations() {
           </section>
         </div>
 
-        <section className="mt-10 border-t border-teal-900/15 pt-5">
-          <h2 className="font-bold text-slate-900">Further reading</h2>
+        <section className="mt-10 border-t border-sage-700/15 pt-5">
+          <h2 className="font-bold text-ink">Further reading</h2>
           <a
             href="https://wsava.org/Global-Guidelines/Vaccination-Guidelines/"
-            className="mt-2 inline-block rounded-sm text-teal-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+            className="mt-2 inline-block rounded-sm text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
           >
             World Small Animal Veterinary Association — Vaccination Guidelines
           </a>

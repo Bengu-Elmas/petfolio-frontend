@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 const linkClass =
-  "rounded-lg px-2 py-3 font-bold hover:underline focus-visible:outline-2 focus-visible:outline-white";
+  "rounded-lg px-2 py-3 font-bold motion-safe:hover:underline focus-visible:outline-[3px] focus-visible:outline-sage-700 focus-visible:outline-offset-[3px] focus-visible:ring-[3px] focus-visible:ring-white";
 
 const PAD = 24;
 const TAU = Math.PI * 2;
@@ -21,7 +21,6 @@ uniform vec2 uHalf;
 uniform float uRadius;
 uniform float uPx;
 uniform float uSpot;
-uniform vec2 uEntry;
 uniform vec3 uLineColor;
 uniform vec3 uBaseColor;
 uniform float uIntensity;
@@ -62,12 +61,14 @@ void main() {
   float back = lobe(position, uSpot + 0.5);
   float streak = key + back * 0.45;
   float width = max(uThickness * uPx * mix(1.0, max(key, back), 0.6), 0.35);
-  float band = smoothstep(-width - 0.6, -width + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));
-  float hair = smoothstep(-uPx - 0.6, -uPx + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));
-  float inside = 1.0 - smoothstep(-0.6, 0.6, d);
-  vec2 pool = (p - uEntry) / (uHalf.y * vec2(1.6, 1.1));
-  float glow = streak * 0.2 * exp(-abs(d + width * 0.5) / (5.0 * uPx)) + inside * 0.08 * exp(-dot(pool, pool));
-  float light = clamp((band * streak + glow * uGlow) * uIntensity, 0.0, 1.0);
+  float band = 1.0 - smoothstep(
+  width - 0.6, width + 0.6, abs(d + 1.5 * uPx)
+);
+float hair = smoothstep(-uPx - 0.6, -uPx + 0.6, d)
+  * (1.0 - smoothstep(-0.6, 0.6, d));
+float glow = streak * 0.5 * exp(-abs(d + uPx) / (3.0 * uPx));
+glow *= smoothstep(-5.0 * uPx, -2.0 * uPx, d);
+float light = clamp((band * streak + glow * uGlow) * uIntensity, 0.0, 1.0);
   vec4 base = vec4(uBaseColor, 1.0) * hair * 0.6;
   outColor = vec4(uLineColor, 1.0) * light + base * (1.0 - light);
 }`;
@@ -78,7 +79,6 @@ const UNIFORMS = [
   "uRadius",
   "uPx",
   "uSpot",
-  "uEntry",
   "uLineColor",
   "uBaseColor",
   "uIntensity",
@@ -109,38 +109,6 @@ const loopPosition = (x, y, halfX, halfY, r) => {
   return wrap(s / Math.max(4 * quarter, 0.0001));
 };
 
-const rimPoint = (position, halfX, halfY, r) => {
-  const innerX = halfX - r;
-  const innerY = halfY - r;
-  const arc = (Math.PI / 2) * r;
-  const quarter = innerX + innerY + arc;
-  let s = wrap(position) * 4 * quarter;
-  let signX = 1;
-  let signY = 1;
-  if (s > 3 * quarter) {
-    s = 4 * quarter - s;
-    signY = -1;
-  } else if (s > 2 * quarter) {
-    s -= 2 * quarter;
-    signX = -1;
-    signY = -1;
-  } else if (s > quarter) {
-    s = 2 * quarter - s;
-    signX = -1;
-  }
-  let x = innerX - (s - innerY - arc);
-  let y = halfY;
-  if (s <= innerY) {
-    x = halfX;
-    y = s;
-  } else if (s <= innerY + arc) {
-    const angle = (s - innerY) / Math.max(r, 0.0001);
-    x = innerX + Math.cos(angle) * r;
-    y = innerY + Math.sin(angle) * r;
-  }
-  return [x * signX, y * signY];
-};
-
 const compile = (gl, type, source) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -169,17 +137,17 @@ const link = (gl) => {
 
 const LoginButton = ({
   radius = 18,
-  tint = "#0F766E",
+  tint = "var(--color-forest)",
   tintOpacity = 1,
   blur = 0,
-  textColor = "#FFFFFF",
-  lineColor = "#A5F3FC",
-  baseColor = "#115E59",
-  intensity = 1,
+  textColor = "white",
+  lineColor = "var(--color-paw-300)",
+  baseColor = "var(--color-sage-800)",
+  intensity = 1.35,
   idleIntensity = 0.35,
-  shineSize = 10,
+  shineSize = 22,
   shineFade = 34,
-  thickness = 1.2,
+  thickness = 2,
   glow = 1,
   speed = 0.8,
   followMouse = true,
@@ -210,7 +178,9 @@ const LoginButton = ({
     disabled,
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -260,7 +230,10 @@ const LoginButton = ({
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
         probe.fillStyle = "#000000";
-        probe.fillStyle = value;
+        const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+        probe.fillStyle = token
+          ? getComputedStyle(button).getPropertyValue(token).trim()
+          : value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];
@@ -285,7 +258,7 @@ const LoginButton = ({
     };
 
     const aim = (s) => {
-      if (!s.followMouse || s.disabled || !pointer.known) return null;
+      if (reduce || !s.followMouse || s.disabled || !pointer.known) return null;
       const rect = button.getBoundingClientRect();
       const scale = rect.width / view.width || 1;
       const halfX = view.width / 2;
@@ -332,14 +305,7 @@ const LoginButton = ({
         Math.min(s.radius, width / 2, height / 2) * scaleX,
       );
       gl.uniform1f(uniforms.uPx, view.ratio);
-      const r = Math.min(s.radius, width / 2, height / 2);
-      const [rimX, rimY] = rimPoint(state.spot, width / 2, height / 2, r);
-      const pull =
-        1 -
-        Math.min(0.35 * (height / 2), Math.hypot(rimX, rimY)) /
-          Math.max(Math.hypot(rimX, rimY), 0.0001);
       gl.uniform1f(uniforms.uSpot, state.spot);
-      gl.uniform2f(uniforms.uEntry, rimX * pull * scaleX, rimY * pull * scaleY);
       gl.uniform3fv(uniforms.uLineColor, toRgb(s.lineColor));
       gl.uniform3fv(uniforms.uBaseColor, toRgb(s.baseColor));
       gl.uniform1f(
@@ -356,6 +322,8 @@ const LoginButton = ({
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
+      if (!canvas.hasAttribute("data-ready"))
+        canvas.setAttribute("data-ready", "");
     };
 
     const frame = (now) => {
@@ -465,6 +433,7 @@ const LoginButton = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      canvas.removeAttribute("data-ready");
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
@@ -490,11 +459,11 @@ const LoginButton = ({
   return (
     <div
       ref={buttonRef}
-      className={`relative isolate inline-flex shrink-0 items-center whitespace-nowrap px-2 text-base leading-none shadow-sm lg:text-lg ${className}`}
+      className={`relative isolate inline-flex shrink-0 items-center whitespace-nowrap px-2 text-base leading-none [background-color:var(--login-tint)] motion-safe:hover:bg-sage-800 lg:text-lg ${className}`}
       style={{
         borderRadius: radius,
         color: textColor,
-        backgroundColor: `color-mix(in srgb, ${tint} ${tintOpacity * 100}%, transparent)`,
+        "--login-tint": `color-mix(in srgb, ${tint} ${tintOpacity * 100}%, transparent)`,
         backdropFilter: `blur(${blur}px)`,
         ...style,
       }}
@@ -502,14 +471,53 @@ const LoginButton = ({
     >
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute -inset-6 z-[1] block h-[calc(100%+48px)] w-[calc(100%+48px)]"
+        className="peer pointer-events-none absolute -inset-6 z-[1] block h-[calc(100%+48px)] w-[calc(100%+48px)]"
         aria-hidden="true"
       />
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible drop-shadow-[0_0_4px_var(--color-sage-300)] peer-data-[ready]:hidden"
+      >
+        <rect
+          x="1"
+          y="1"
+          rx={Math.max(0, radius - 1)}
+          pathLength="100"
+          fill="none"
+          stroke={lineColor}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="24 76"
+          className="h-[calc(100%-2px)] w-[calc(100%-2px)] motion-safe:hidden"
+        />
+        <rect
+          x="1"
+          y="1"
+          rx={Math.max(0, radius - 1)}
+          pathLength="100"
+          fill="none"
+          stroke={lineColor}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="24 76"
+          className="hidden h-[calc(100%-2px)] w-[calc(100%-2px)] motion-safe:block"
+        >
+          {autoAnimate && speed > 0 && !disabled && (
+            <animate
+              attributeName="stroke-dashoffset"
+              from="0"
+              to="-100"
+              dur={`${TAU / speed}s`}
+              repeatCount="indefinite"
+            />
+          )}
+        </rect>
+      </svg>
       <span className="relative z-[2] inline-flex items-center gap-1">
         <a href="/login" className={linkClass}>
           Log In
         </a>
-        <span aria-hidden="true" className="text-white/60">
+        <span aria-hidden="true" className="text-white">
           |
         </span>
         <a href="/signup" className={linkClass}>

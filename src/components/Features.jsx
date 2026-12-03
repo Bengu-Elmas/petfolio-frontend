@@ -32,37 +32,37 @@ const qrPattern = [
   "111110001101",
 ];
 
-const card = "min-w-0 rounded-3xl p-5 ring-1 ring-slate-900/10";
-const heading = "text-xl font-bold leading-[1.25] tracking-[-0.02em] text-slate-900";
-const body = "mt-2 text-base leading-relaxed text-slate-700";
+const card = "min-w-0 rounded-3xl p-5 ring-1 ring-sage-700/15";
+const heading = "text-xl font-bold leading-[1.25] tracking-[-0.02em] text-ink";
+const body = "mt-2 text-base leading-relaxed text-ink-soft";
 const icon = "size-5 shrink-0";
 
 function ClinicMap() {
   return (
     <div aria-hidden="true" className="mt-5">
       <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice"
-        className="h-40 w-full rounded-2xl bg-teal-950 md:h-48">
-        <g fill="none" stroke="#245351" strokeWidth="2">
+        className="h-40 w-full rounded-2xl bg-sage-800/30 md:h-48">
+        <g fill="none" stroke="var(--color-sage-800)" strokeWidth="2">
           <path d="m0 10 140 32 18-55 M-10 80l100 18 86-28 110 17 50-13 130 6 M26 165l31-96-14-61 M265-14l22 82-21 47 20 68 M423-9l-25 70 30 110" />
         </g>
-        {roads.map(d => <path key={d} d={d} fill="none" stroke="#41716e" strokeWidth="5" />)}
+        {roads.map(d => <path key={d} d={d} fill="none" stroke="var(--color-sage-600)" strokeWidth="5" />)}
         {pins.map(([x, y]) => (
           <MapPin key={x} x={x - 10} y={y - 20} width="20" height="20"
-            strokeWidth="2" className="text-rose-400" fill="var(--color-teal-950)" />
+            strokeWidth="2" className="text-paw-300" fill="var(--color-forest)" />
         ))}
         <g transform="translate(201 101)">
-          <circle r="12" fill="#99f6e4" opacity=".22"
+          <circle r="12" fill="var(--color-sage-300)" opacity=".22"
             className="[@media(hover:hover)_and_(pointer:fine)]:motion-safe:animate-pulse" />
-          <circle r="4" fill="white" stroke="#14b8a6" strokeWidth="2" />
+          <circle r="4" fill="white" stroke="var(--color-sage-300)" strokeWidth="2" />
           <text x="16" y="4" fill="white" fontSize=".8rem" fontWeight="500">You</text>
         </g>
       </svg>
-      <ul className="mt-2 divide-y divide-teal-100/20">
+      <ul className="mt-2 divide-y divide-sage-100/20">
         {clinics.map(({ name, distance }) => (
           <li key={name} className="flex min-w-0 items-center gap-2 py-3 text-sm font-medium">
             <span className="min-w-0 flex-1">{name}</span>
-            <span className="whitespace-nowrap tabular-nums text-teal-100">{distance}</span>
-            <Navigation className={icon + " text-rose-300"} />
+            <span className="whitespace-nowrap tabular-nums text-sage-200">{distance}</span>
+            <Navigation className={icon + " text-paw-300"} />
           </li>
         ))}
       </ul>
@@ -74,14 +74,14 @@ function ProfilePreview() {
   return (
     <div aria-hidden="true" className="mt-4">
       <div className="flex items-center gap-2">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-teal-50 font-medium text-teal-900">M</span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sage-100 font-medium text-sage-800">M</span>
         <div className="min-w-0 text-sm"><span className="font-medium">Milo</span>
-          <div className="text-slate-600">Golden Retriever · 3 yrs</div>
+          <div className="text-ink-soft">Golden Retriever · 3 yrs</div>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium">
-        <span className="rounded-full bg-rose-50 px-2 py-1 text-rose-700">Allergy · pollen</span>
-        <span className="rounded-full bg-teal-50 px-2 py-1 text-teal-900">Supplement · omega-3</span>
+        <span className="rounded-full bg-paw-200 px-2 py-1 text-paw-ink">Allergy · pollen</span>
+        <span className="rounded-full bg-sage-100 px-2 py-1 text-sage-800">Supplement · omega-3</span>
       </div>
     </div>
   );
@@ -92,12 +92,12 @@ function WeekStrip() {
     <div aria-hidden="true" className="mt-4">
       <ol className="grid grid-cols-7 gap-0.5 text-center text-xs font-medium">
         {days.map((day, index) => (
-          <li key={day} className={`rounded-xl py-2 ${day === "Fr" ? "bg-teal-700 text-white" : "bg-slate-50 text-slate-600"}`}>
+          <li key={day} className={`rounded-xl py-2 ${day === "Fr" ? "bg-sage-700 text-white ring-1 ring-inset ring-sage-800 font-bold" : "bg-sage-50 text-ink-soft"}`}>
             {day}<span className="mt-1 block tabular-nums">{index + 7}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-sm font-medium text-rose-700">Rabies booster · due Friday</p>
+      <p className="mt-2 text-sm font-medium text-paw-700">Rabies booster · due Friday</p>
     </div>
   );
 }
@@ -105,15 +105,15 @@ function WeekStrip() {
 function TimelinePreview() {
   return (
     <div aria-hidden="true" className="min-w-0">
-      <ol className="ml-1 border-l border-teal-700/30 pl-5">
+      <ol className="ml-1 border-l border-sage-700/30 pl-5">
         {events.map(event => (
           <li key={event.date} className="relative pb-4 last:pb-0">
-            <span className="absolute top-1.5 -left-[1.28rem] size-2 -translate-x-1/2 rounded-full bg-teal-700" />
+            <span className="absolute top-1.5 -left-[1.28rem] size-2 -translate-x-1/2 rounded-full bg-sage-600" />
             <div className="flex flex-wrap items-baseline gap-x-3">
-              <span className="text-xs font-medium tabular-nums text-slate-600">{event.date}</span>
+              <span className="text-xs font-medium tabular-nums text-ink-soft">{event.date}</span>
               <span className="text-sm font-medium">{event.title}</span>
             </div>
-            <p className="text-sm text-slate-600">{event.detail}</p>
+            <p className="text-sm text-ink-soft">{event.detail}</p>
           </li>
         ))}
       </ol>
@@ -124,17 +124,17 @@ function TimelinePreview() {
 function SharingPreview() {
   return (
     <div aria-hidden="true" className="mt-4">
-      <ul className="divide-y divide-slate-200">
+      <ul className="divide-y divide-sage-200">
         {sharing.map(({ name, shared }) => (
           <li key={name} className="flex items-center justify-between gap-3 py-2 text-sm font-medium">
             {name}
-            <span className={`flex w-10 rounded-full px-1 ${shared ? "justify-end bg-teal-700 text-white" : "bg-slate-100 text-slate-600"}`}>
+            <span className={`flex w-10 rounded-full px-1 ${shared ? "justify-end bg-sage-700 text-white" : "bg-sage-100 text-ink-soft"}`}>
               {shared ? <Check className={icon} /> : <X className={icon} />}
             </span>
           </li>
         ))}
       </ul>
-      <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-900">
+      <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-sm font-medium text-sage-800">
         <Clock3 className={icon} /> Link expires in 24 h
       </span>
     </div>
@@ -143,14 +143,14 @@ function SharingPreview() {
 
 function TagPreview() {
   return (
-    <div aria-hidden="true" className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl bg-slate-50 p-4">
-      <svg viewBox="-1 -1 14 15" className="h-16 w-16 shrink-0 fill-teal-900" shapeRendering="crispEdges">
+    <div aria-hidden="true" className="mt-5 flex flex-wrap items-center gap-4 rounded-2xl bg-sage-50 p-4">
+      <svg viewBox="-1 -1 14 15" className="h-16 w-16 shrink-0 fill-sage-700" shapeRendering="crispEdges">
         {qrPattern.flatMap((row, y) => Array.from(row, (cell, x) => cell === "1"
           ? <rect key={y * 12 + x} x={x} y={y} width="1" height="1" /> : null))}
       </svg>
       <div className="min-w-0 text-sm font-medium">
         <p>Visible: name, phone</p>
-        <p className="mt-1 flex items-center gap-1.5 text-slate-600"><LockKeyhole className={icon} />Hidden: medical records</p>
+        <p className="mt-1 flex items-center gap-1.5 text-ink-soft"><LockKeyhole className={icon} />Hidden: medical records</p>
       </div>
     </div>
   );
@@ -173,24 +173,26 @@ export default function Features() {
   }, []);
 
   return (
-    <section aria-labelledby="features-heading" className="bg-cream pb-16 font-sans text-slate-900 lg:pb-24">
-      <h2 id="features-heading" className="max-w-3xl text-3xl font-bold leading-[1.25] tracking-[-0.02em] sm:text-4xl">Built for the moments that matter</h2>
-      <p className="mt-3 text-base leading-relaxed text-slate-700">From the yearly check-up to the unexpected evening trip to the vet.</p>
-      <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-6">
-        {features.map(({ id, title, text, Visual, layout }) => {
-          const nearby = Visual === ClinicMap;
-          const timeline = Visual === TimelinePreview;
-          return (
-            <article id={id} key={id} className={`scroll-mt-6 ${card} ${layout} ${nearby ? "flex flex-col bg-teal-900 text-white lg:p-8" : "bg-white"} ${timeline ? "grid items-center gap-6 lg:gap-12" : ""}`}>
-              <div className="min-w-0">
-                <h3 className={nearby ? "text-3xl font-bold leading-[1.25] tracking-[-0.02em] lg:text-4xl" : heading}>{title}</h3>
-                <p className={nearby ? "mt-3 max-w-lg text-base leading-relaxed text-teal-50" : body}>{text}</p>
-              </div>
-              <Visual />
-              {nearby && <p className="mt-auto pt-3 text-sm text-teal-100">Hours and availability may vary. Call ahead.</p>}
-            </article>
-          );
-        })}
+    <section aria-labelledby="features-heading" className="relative -mt-4 rounded-t-[2.5rem] bg-band pb-16 pt-4 font-sans text-ink lg:pb-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 id="features-heading" className="max-w-3xl text-3xl font-bold leading-[1.25] tracking-[-0.02em] sm:text-4xl">Built for the moments that matter</h2>
+        <p className="mt-3 text-base leading-relaxed text-ink-soft">From the yearly check-up to the unexpected evening trip to the vet.</p>
+        <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-6">
+          {features.map(({ id, title, text, Visual, layout }) => {
+            const nearby = Visual === ClinicMap;
+            const timeline = Visual === TimelinePreview;
+            return (
+              <article id={id} key={id} className={`scroll-mt-6 ${card} ${layout} ${nearby ? "flex flex-col bg-forest text-white lg:p-8" : "bg-white"} ${timeline ? "grid items-center gap-6 lg:gap-12" : ""}`}>
+                <div className="min-w-0">
+                  <h3 className={nearby ? "text-3xl font-bold leading-[1.25] tracking-[-0.02em] lg:text-4xl" : heading}>{title}</h3>
+                  <p className={nearby ? "mt-3 max-w-lg text-base leading-relaxed text-sage-100" : body}>{text}</p>
+                </div>
+                <Visual />
+                {nearby && <p className="mt-auto pt-3 text-sm text-sage-200">Hours and availability may vary. Call ahead.</p>}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

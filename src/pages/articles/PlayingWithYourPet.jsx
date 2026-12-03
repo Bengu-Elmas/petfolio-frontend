@@ -3,34 +3,34 @@ import { ArrowLeft } from "lucide-react";
 
 export default function PlayingWithYourPet() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           4 Reasons Why Playing with Your Pet Is Important
         </h1>
 
         <img
           src="/articles/play.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           A game of fetch or a few minutes with a feather toy can be fun for
           both of you. Play also gives your pet a chance to move, explore and
           spend time with you. Here are four reasons to make room for it in your
           daily routine.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>Maintaining a Healthy Weight</h2>
             <p>

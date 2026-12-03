@@ -3,22 +3,22 @@ import { Link } from "react-router-dom";
 
 export default function HeartHealth() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           Heart Health in Pets: Recognizing Early Signs of Heart Disease
         </h1>
 
-        <p className="mt-5 border-l-2 border-rose-400 pl-4 leading-7">
-          <strong className="text-slate-900">When to seek urgent help:</strong>{" "}
+        <p className="mt-5 border-l-2 border-paw-700 pl-4 leading-7">
+          <strong className="text-ink">When to seek urgent help:</strong>{" "}
           If your pet is struggling to breathe or collapses, contact an
           emergency veterinary clinic immediately.
         </p>
@@ -26,17 +26,17 @@ export default function HeartHealth() {
         <img
           src="/articles/heart.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           A dog who starts stopping halfway through a familiar walk or a cat
           whose breathing looks different while resting may be showing a change
           worth discussing with a veterinarian. What you notice at home can help
           your vet decide what to examine more closely.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>Why heart health matters</h2>
             <p>
@@ -53,7 +53,7 @@ export default function HeartHealth() {
               Pay attention to changes from your pet’s usual routine. Contact
               your veterinarian if you notice:
             </p>
-            <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-teal-700">
+            <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-sage-700">
               <li>Breathing faster than usual while resting or asleep.</li>
               <li>Tiring sooner during familiar activities.</li>
               <li>A persistent cough, especially in a dog.</li>
@@ -108,9 +108,9 @@ export default function HeartHealth() {
           </section>
         </div>
 
-        <section className="mt-10 border-t border-teal-900/15 pt-5">
-          <h2 className="font-bold text-slate-900">Sources</h2>
-          <ul className="mt-2 space-y-2 [&_a]:text-teal-800 [&_a]:underline [&_a]:underline-offset-4">
+        <section className="mt-10 border-t border-sage-700/15 pt-5">
+          <h2 className="font-bold text-ink">Sources</h2>
+          <ul className="mt-2 space-y-2 [&_a]:text-sage-700 [&_a]:underline [&_a]:underline-offset-4">
             <li>
               <a href="https://www.vet.cornell.edu/pets-get-heart-disease-too">
                 Cornell University — Pets Get Heart Disease Too

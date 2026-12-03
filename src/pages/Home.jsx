@@ -13,7 +13,7 @@ const headingAnimation = {
   stepDuration: 0.45,
   blur: 8,
   distance: 40,
-  fromColor: "#FB7185",
+  fromColor: "var(--color-sage-700)",
   loop: false,
   focusOnHover: false,
 };
@@ -32,7 +32,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#FBF8F4] text-slate-800">
+    <main className="min-h-screen bg-page text-ink">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <section
           aria-labelledby="home-heading"
@@ -47,13 +47,13 @@ export default function Home() {
               <BlurText
                 {...headingAnimation}
                 text="Everything your pet needs,"
-                color="#1E293B"
+                color="var(--color-ink)"
               />
               {showSecondLine ? (
                 <BlurText
                   {...headingAnimation}
                   text="in one place."
-                  color="#0F766E"
+                  color="var(--color-sage-700)"
                 />
               ) : (
                 <span aria-hidden="true" className="invisible block">
@@ -61,14 +61,14 @@ export default function Home() {
                 </span>
               )}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
               Vaccinations, vet visits, medications and appointments, organized
               in one timeline. Share only what your vet needs, and find help
               nearby when it matters most.
             </p>
           </div>
           {heroImage ? (
-            <div className="flex aspect-[4/3] items-center justify-center rounded-3xl bg-teal-50 p-6">
+            <div className="flex aspect-[4/3] items-center justify-center rounded-3xl bg-hero-card p-6">
               <img
                 src={heroImage}
                 alt="A calico cat listening to a Rottweiler’s heartbeat with a stethoscope"
@@ -78,12 +78,12 @@ export default function Home() {
           ) : (
             <div
               aria-hidden="true"
-              className="hidden aspect-[4/3] rounded-3xl border-2 border-dashed border-teal-200 bg-teal-50 lg:block"
+              className="hidden aspect-[4/3] rounded-3xl border-2 border-dashed border-sage-200 bg-hero-card lg:block"
             />
           )}
         </section>
-        <Features />
       </div>
+      <Features />
     </main>
   );
 }

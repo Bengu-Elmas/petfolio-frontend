@@ -68,19 +68,19 @@ const articles = [
 
 export default function Articles() {
   return (
-    <main className="bg-cream font-sans text-slate-900">
+    <main className="bg-page font-sans text-ink">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <header className="grid items-center gap-6 border-b border-teal-900/15 py-8 sm:grid-cols-[1fr_auto] sm:gap-10 sm:py-12">
+        <header className="grid items-center gap-6 py-8 sm:grid-cols-[1fr_auto] sm:gap-10 sm:py-12">
           <div>
             <h1 className="text-5xl font-bold leading-tight tracking-tight sm:text-6xl">
               Articles
             </h1>
 
-            <p className="mt-4 text-xl font-medium text-teal-800 sm:text-2xl">
+            <p className="mt-4 text-xl font-medium text-sage-700 sm:text-2xl">
               Get to know your pet a little better.
             </p>
 
-            <p className="mt-2 max-w-[46ch] text-base leading-7 text-slate-700">
+            <p className="mt-2 max-w-[46ch] text-base leading-7 text-ink-soft">
               Curious about your pet’s habits, health or everyday care? Pick a
               story below and settle in for a read.
             </p>
@@ -93,20 +93,20 @@ export default function Articles() {
           />
         </header>
 
-        <section aria-label="Pet care articles" className="py-8 sm:py-12">
-          <ul className="divide-y divide-teal-900/15">
+        <section aria-label="Pet care articles" className="-mx-4 -mt-4 rounded-t-[2.5rem] bg-band px-4 pb-8 pt-12 sm:-mx-6 sm:px-6 sm:pb-12 sm:pt-16 lg:-mx-8 lg:px-8">
+          <ul className="space-y-3">
             {articles.map(({ path, title, description }) => (
               <li key={path}>
                 <Link
                   to={path}
-                  className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl py-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:gap-5 sm:py-6"
+                  className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-3xl bg-white px-3 py-5 ring-1 ring-sage-700/15 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700 sm:gap-5 sm:px-5 sm:py-6"
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-teal-100 sm:size-10"
+                    className="grid size-9 shrink-0 place-items-center rounded-full bg-sage-100 sm:size-10"
                   >
                     <span
-                      className="size-6 bg-teal-800"
+                      className="size-6 bg-sage-700"
                       style={{
                         mask: 'url("/paw.svg") center / contain no-repeat',
                       }}
@@ -114,16 +114,16 @@ export default function Articles() {
                   </span>
 
                   <div className="min-w-0 pt-0.5">
-                    <h2 className="max-w-[44ch] text-xl font-bold leading-tight tracking-tight text-teal-900 underline-offset-4 group-hover:underline sm:text-2xl lg:text-3xl">
+                    <h2 className="max-w-[44ch] text-xl font-bold leading-tight tracking-tight text-ink underline-offset-4 motion-safe:group-hover:underline sm:text-2xl lg:text-3xl">
                       {title}
                     </h2>
 
-                    <p className="mt-2 max-w-[65ch] text-base leading-7 text-slate-700">
+                    <p className="mt-2 max-w-[65ch] text-base leading-7 text-ink-soft">
                       {description}
                     </p>
                   </div>
 
-                  <span className="grid size-8 place-items-center self-center rounded-full bg-teal-50 text-teal-800 group-hover:bg-teal-100 sm:size-10">
+                  <span className="grid size-8 place-items-center self-center rounded-full bg-sage-50 text-sage-700 motion-safe:group-hover:bg-sage-100 sm:size-10">
                     <ArrowRight aria-hidden="true" className="size-5" />
                   </span>
                 </Link>

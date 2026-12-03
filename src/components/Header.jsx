@@ -5,8 +5,8 @@ import LoginButton from "./LoginButton";
 function navLinkClass({ isActive }) {
   const base = "inline-flex items-center gap-1.5 whitespace-nowrap";
   const color = isActive
-    ? "text-teal-700"
-    : "text-slate-800 hover:text-teal-700";
+    ? "font-bold text-sage-700 underline underline-offset-4"
+    : "text-ink motion-safe:hover:text-sage-700";
 
   return `${base} ${color}`;
 }
@@ -14,6 +14,7 @@ function navLinkClass({ isActive }) {
 export default function Header({ isLoggedIn = false }) {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+  const iconFilterId = `${menuId}-nav-icon`;
   const toggleRef = useRef(null);
 
   function closeMenu() {
@@ -34,17 +35,26 @@ export default function Header({ isLoggedIn = false }) {
   }
 
   return (
-    <header className="bg-white" onKeyDown={handleEscape}>
+    <header className="bg-page" onKeyDown={handleEscape}>
+      <svg aria-hidden="true" className="absolute size-0">
+        <defs>
+          <filter id={iconFilterId} colorInterpolationFilters="sRGB">
+            <feFlood floodColor="var(--color-sage-700)" result="sage" />
+            <feBlend in="SourceGraphic" in2="sage" mode="screen" />
+            <feComposite in2="SourceAlpha" operator="in" />
+          </filter>
+        </defs>
+      </svg>
       <div
         aria-hidden="true"
-        className="h-1 bg-linear-to-r from-teal-500 via-cyan-500 to-sky-500"
+        className="h-1 bg-linear-to-r from-sage-400 to-sage-600"
       />
 
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between px-4 py-4 sm:px-6 xl:flex-nowrap xl:gap-6 xl:px-8 xl:py-5">
         <Link
           to="/home"
           onClick={closeMenu}
-          className="flex shrink-0 items-center font-logo text-2xl font-semibold text-teal-700 xl:text-3xl"
+          className="flex shrink-0 items-center font-logo text-2xl font-semibold text-sage-700 xl:text-3xl"
         >
           <img
             src="/petfolio_logo.png"
@@ -61,7 +71,7 @@ export default function Header({ isLoggedIn = false }) {
           aria-expanded={isMenuOpen}
           aria-controls={menuId}
           onClick={() => setMenuOpen((open) => !open)}
-          className="group relative grid size-12 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 xl:hidden"
+          className="group relative grid size-12 shrink-0 place-items-center rounded-xl bg-sage-50 text-sage-700 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700 xl:hidden"
         >
           <span
             aria-hidden="true"
@@ -79,8 +89,9 @@ export default function Header({ isLoggedIn = false }) {
 
         <nav
           id={menuId}
+          style={{ "--nav-icon-filter": `url("#${iconFilterId}")` }}
           aria-label="Main navigation"
-          className={`${isMenuOpen ? "flex motion-safe:max-xl:animate-[mobile-nav-enter_180ms_ease-out_both]" : "hidden"} mt-3 w-full flex-col items-start gap-3 border-t border-teal-100 pt-3 text-lg font-bold leading-tight xl:ml-auto xl:mt-0 xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-8 xl:border-0 xl:pt-0 xl:text-2xl`}
+          className={`${isMenuOpen ? "flex motion-safe:max-xl:animate-[mobile-nav-enter_180ms_ease-out_both]" : "hidden"} mt-3 w-full flex-col items-start gap-3 border-t border-sage-200 pt-3 text-lg font-bold leading-tight xl:ml-auto xl:mt-0 xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-8 xl:border-0 xl:pt-0 xl:text-2xl [&_img]:[filter:var(--nav-icon-filter)]`}
         >
           <NavLink to="/home" end className={navLinkClass} onClick={closeMenu}>
             <img

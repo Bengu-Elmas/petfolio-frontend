@@ -3,34 +3,34 @@ import { Link } from "react-router-dom";
 
 export default function CatNeutering() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           What Is Neutering?
         </h1>
 
         <img
           src="/articles/kisir.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           Neutering is surgery that prevents a cat from reproducing. The
           procedure is called spaying for female cats and castration for male
           cats. If you’re planning the operation, ask your veterinarian when to
           book it and what care your cat will need at home afterward.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>When should I talk to my vet about neutering?</h2>
             <p>
@@ -49,7 +49,7 @@ export default function CatNeutering() {
               Neutering prevents unwanted litters. The procedure can also affect
               some behaviors linked to breeding.
             </p>
-            <ul className="mt-3 list-disc space-y-3 pl-6 marker:text-teal-700">
+            <ul className="mt-3 list-disc space-y-3 pl-6 marker:text-sage-700">
               <li>
                 <strong>Female cats.</strong> Spaying prevents heat cycles and
                 reduces the risk of uterine infection. Spaying early can also
@@ -81,7 +81,7 @@ export default function CatNeutering() {
               Use the clinic’s discharge instructions to plan feeding, activity
               and follow-up visits.
             </p>
-            <ul className="mt-3 list-disc space-y-3 pl-6 marker:text-teal-700">
+            <ul className="mt-3 list-disc space-y-3 pl-6 marker:text-sage-700">
               <li>
                 Set up a quiet place to rest. Keep your cat indoors and limit
                 running and jumping for as long as your vet advises.
@@ -102,9 +102,9 @@ export default function CatNeutering() {
           </section>
         </div>
 
-        <section className="mt-10 border-t border-teal-900/15 pt-5">
-          <h2 className="font-bold text-slate-900">Further reading</h2>
-          <ul className="mt-2 space-y-2 [&_a]:text-teal-800 [&_a]:underline [&_a]:underline-offset-4">
+        <section className="mt-10 border-t border-sage-700/15 pt-5">
+          <h2 className="font-bold text-ink">Further reading</h2>
+          <ul className="mt-2 space-y-2 [&_a]:text-sage-700 [&_a]:underline [&_a]:underline-offset-4">
             <li>
               <a href="https://www.cats.org.uk/help-and-advice/health/caring-for-your-cat-after-an-operation">
                 Cats Protection — Caring for Your Cat After an Operation

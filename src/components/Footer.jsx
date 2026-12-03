@@ -21,8 +21,8 @@ const accountLinks = [
 
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 const focus =
-  "focus-visible:outline-[0.1875rem] focus-visible:outline-solid focus-visible:outline-rose-300 focus-visible:outline-offset-[0.1875rem]";
-const link = `inline-flex min-h-11 items-center py-2 font-medium text-teal-100 underline-offset-4 hover:text-white hover:underline ${focus}`;
+  "focus-visible:outline-[0.1875rem] focus-visible:outline-solid focus-visible:outline-paw-300 focus-visible:outline-offset-[0.1875rem]";
+const link = `inline-flex min-h-11 items-center py-2 font-medium text-sage-100 underline-offset-4 motion-safe:hover:text-white motion-safe:hover:underline ${focus}`;
 
 function FooterNav({ title, links, className }) {
   return (
@@ -48,16 +48,16 @@ function backToTop() {
 
 export default function Footer() {
   return (
-    <footer className="bg-cream font-sans text-base font-normal">
-      <div className="bg-teal-950 text-teal-50">
+    <footer className="bg-forest font-sans text-base font-normal">
+      <div className="bg-forest text-sage-100">
         <div className={container}>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:py-12 lg:grid-cols-12 lg:py-16">
             <div className="col-span-2 lg:col-span-4">
               <a
                 href="/home"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-logo text-3xl font-semibold underline-offset-4 hover:underline ${focus}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-logo text-3xl font-semibold underline-offset-4 motion-safe:hover:underline ${focus}`}
               >
-                <span className="grid size-12 place-items-center rounded-xl bg-teal-50">
+                <span className="grid size-12 place-items-center rounded-xl bg-sage-50">
                   <img
                     src="/petfolio_logo.png"
                     alt=""
@@ -66,7 +66,7 @@ export default function Footer() {
                 </span>
                 PetFolio
               </a>
-              <p className="mt-4 max-w-[24em] leading-relaxed text-teal-100">
+              <p className="mt-4 max-w-[24em] leading-relaxed text-sage-200">
                 Health, care and guidance for your beloved companion, all in one
                 place.
               </p>
@@ -108,7 +108,7 @@ export default function Footer() {
                 Back to top <ArrowUp aria-hidden="true" className="size-4" />
               </button>
             </div>
-            <p className="mt-3 max-w-[76em] text-sm leading-relaxed text-teal-100">
+            <p className="mt-3 max-w-[76em] text-sm leading-relaxed text-sage-200">
               PetFolio is a record-keeping tool. It does not provide veterinary
               diagnosis or medical advice. In an emergency, contact a
               veterinarian directly.

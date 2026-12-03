@@ -31,17 +31,17 @@ const litterTypes = [
 
 export default function CatLitter() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           The Ultimate Guide to Cat Litter: Choosing the Best Option for Your
           Feline Friend
         </h1>
@@ -49,23 +49,23 @@ export default function CatLitter() {
         <img
           src="/articles/catlitter.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           A litter that’s easy for you to scoop also needs to feel comfortable
           under your cat’s paws. Texture, scent and how easily you can keep the
           box clean are good places to start.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>Comparing five types of cat litter</h2>
 
-            <dl className="divide-y divide-teal-900/15 border-y border-teal-900/15">
+            <dl className="divide-y divide-sage-700/15 border-y border-sage-700/15">
               {litterTypes.map(({ title, description }) => (
                 <div key={title} className="py-4">
-                  <dt className="font-bold text-slate-900">{title}</dt>
+                  <dt className="font-bold text-ink">{title}</dt>
                   <dd className="mt-1">{description}</dd>
                 </div>
               ))}
@@ -101,17 +101,17 @@ export default function CatLitter() {
               outside the box or their usual habits change.
             </p>
 
-            <p className="mt-4 border-l-2 border-rose-400 pl-4">
-              <strong className="text-slate-900">Seek urgent care.</strong> If
+            <p className="mt-4 border-l-2 border-paw-700 pl-4">
+              <strong className="text-ink">Seek urgent care.</strong> If
               your cat repeatedly strains to urinate and passes little or no
               urine, contact an emergency veterinary clinic right away.
             </p>
           </section>
         </div>
 
-        <section className="mt-10 border-t border-teal-900/15 pt-5">
-          <h2 className="font-bold text-slate-900">Further reading</h2>
-          <ul className="mt-2 space-y-2 [&_a]:text-teal-800 [&_a]:underline [&_a]:underline-offset-4">
+        <section className="mt-10 border-t border-sage-700/15 pt-5">
+          <h2 className="font-bold text-ink">Further reading</h2>
+          <ul className="mt-2 space-y-2 [&_a]:text-sage-700 [&_a]:underline [&_a]:underline-offset-4">
             <li>
               <a href="https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-behavior-problems-house-soiling">
                 Cornell Feline Health Center — House Soiling

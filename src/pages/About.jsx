@@ -31,27 +31,27 @@ const team = ["Bengü ELMAS", "Zehra ASLAN", "Hande KAYA"];
 
 export default function About() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="bg-page font-sans text-ink-soft">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <section
           aria-labelledby="about-heading"
           className="grid gap-8 pb-12 pt-12 sm:py-16 lg:grid-cols-12 lg:items-start lg:gap-12 lg:py-24"
         >
           <div className="min-w-0 lg:col-span-6">
-            <p className="mb-4 flex items-center gap-3 font-medium text-teal-700">
+            <p className="mb-4 flex items-center gap-3 font-medium text-sage-700">
               <span
                 aria-hidden="true"
-                className="h-0.5 w-8 rounded-full bg-rose-400"
+                className="h-0.5 w-8 rounded-full bg-paw-300"
               />
               About us
             </p>
 
             <h1
               id="about-heading"
-              className="max-w-[15ch] text-balance text-4xl font-bold leading-[1.08] tracking-[-0.04em] text-slate-900 sm:text-5xl lg:text-6xl"
+              className="max-w-[15ch] text-balance text-4xl font-bold leading-[1.08] tracking-[-0.04em] text-ink sm:text-5xl lg:text-6xl"
             >
               Our furry friends deserve better than{" "}
-              <span className="text-teal-700">scattered notes.</span>
+              <span className="text-sage-700">scattered notes.</span>
             </h1>
           </div>
 
@@ -75,11 +75,11 @@ export default function About() {
 
         <section
           aria-labelledby="capabilities-heading"
-          className="border-t border-teal-900/15 py-10 sm:py-14 lg:py-16"
+          className="-mx-4 -mt-4 rounded-t-[2.5rem] bg-band px-4 pb-10 pt-14 sm:-mx-6 sm:px-6 sm:pb-14 sm:pt-[4.5rem] lg:-mx-8 lg:px-8 lg:pb-16 lg:pt-20"
         >
           <h2
             id="capabilities-heading"
-            className="max-w-[22ch] text-balance text-3xl font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl"
+            className="max-w-[22ch] text-balance text-3xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-4xl"
           >
             What can you do with PetFolio?
           </h2>
@@ -88,15 +88,15 @@ export default function About() {
             {capabilities.map(({ icon: Icon, title, description }) => (
               <li
                 key={title}
-                className="min-w-0 border-t border-teal-900/15 pt-5"
+                className="min-w-0 border-t border-sage-700/15 pt-5"
               >
                 <div className="flex items-start gap-3">
                   <Icon
                     aria-hidden="true"
                     strokeWidth={1.75}
-                    className="mt-0.5 size-6 shrink-0 text-teal-700"
+                    className="mt-0.5 size-6 shrink-0 text-sage-700"
                   />
-                  <h3 className="text-xl font-bold leading-tight tracking-[-0.02em] text-slate-900">
+                  <h3 className="text-xl font-bold leading-tight tracking-[-0.02em] text-ink">
                     {title}
                   </h3>
                 </div>
@@ -108,7 +108,7 @@ export default function About() {
             ))}
           </ul>
 
-          <p className="mt-8 max-w-prose border-l-2 border-rose-400 pl-4 text-base leading-7">
+          <p className="mt-8 max-w-prose border-l-2 border-paw-700 pl-4 text-base leading-7">
             PetFolio helps you stay organized and prepared alongside your
             veterinarian. It does not provide medical diagnoses.
           </p>
@@ -118,7 +118,7 @@ export default function About() {
           aria-labelledby="team-heading"
           className="pb-12 sm:pb-16 lg:pb-20"
         >
-          <div className="rounded-3xl bg-teal-900 p-6 text-teal-50 sm:p-9 lg:grid lg:grid-cols-12 lg:gap-16 lg:p-12">
+          <div className="rounded-3xl bg-forest p-6 text-sage-100 sm:p-9 lg:grid lg:grid-cols-12 lg:gap-16 lg:p-12">
             <div className="lg:col-span-7">
               <h2
                 id="team-heading"
@@ -144,7 +144,7 @@ export default function About() {
 
             <ul
               aria-label="PetFolio team members"
-              className="mt-7 self-center divide-y divide-teal-100/20 border-y border-teal-100/20 lg:col-span-5 lg:mt-0"
+              className="mt-7 self-center divide-y divide-sage-100/20 border-y border-sage-100/20 lg:col-span-5 lg:mt-0"
             >
               {team.map((name) => (
                 <li

@@ -3,27 +3,27 @@ import { Link } from "react-router-dom";
 
 export default function CatsAndDogs() {
   return (
-    <main className="bg-cream font-sans text-slate-700">
+    <main className="rounded-t-[2.5rem] bg-band font-sans text-ink-soft">
       <article className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         <Link
           to="/articles"
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-teal-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-medium text-sage-700 underline underline-offset-4 focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-sage-700"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All articles
         </Link>
 
-        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-4 text-balance text-3xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
           Do Cats Really Love You Less Than Dogs?
         </h1>
 
         <img
           src="/articles/catdog.jpeg"
           alt=""
-          className="my-7 h-auto w-full rounded-3xl"
+          className="my-7 h-auto w-full rounded-2xl"
         />
 
-        <p className="text-lg leading-8">
+        <p className="max-w-prose text-lg leading-8">
           Your dog might meet you at the door while your cat waits until you sit
           down, then quietly settles beside you. Which greeting means more?
           Researchers have studied how cats respond when a familiar person
@@ -31,7 +31,7 @@ export default function CatsAndDogs() {
           but a greeting alone can’t tell us how much a pet loves someone.
         </p>
 
-        <div className="mt-9 space-y-8 leading-7 [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-teal-900">
+        <div className="mt-9 max-w-prose space-y-8 leading-relaxed [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2]:text-ink">
           <section>
             <h2>What did the secure attachment study test?</h2>
             <p>
@@ -82,9 +82,9 @@ export default function CatsAndDogs() {
           </section>
         </div>
 
-        <section className="mt-10 border-t border-teal-900/15 pt-5">
-          <h2 className="font-bold text-slate-900">Sources</h2>
-          <ul className="mt-2 space-y-2 text-teal-800 underline underline-offset-4">
+        <section className="mt-10 border-t border-sage-700/15 pt-5">
+          <h2 className="font-bold text-ink">Sources</h2>
+          <ul className="mt-2 space-y-2 text-sage-700 underline underline-offset-4">
             <li>
               <a href="https://doi.org/10.1371/journal.pone.0135109">
                 Potter and Mills (2015) — The secure attachment study
