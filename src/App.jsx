@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import {
   Navigate,
   Route,
@@ -23,6 +23,7 @@ import CatLitter from "./pages/articles/CatLitter";
 import PetShedding from "./pages/articles/PetShedding";
 import CatNeutering from "./pages/articles/CatNeutering";
 import AuthPage from "./pages/AuthPage";
+import { panelNavigation } from "./config/panelNavigation";
 
 function Page({ title }) {
   return (
@@ -45,14 +46,17 @@ function ArticleScrollToTop() {
 }
 
 export default function App() {
-  const isLoggedIn = false;
+  const [role, setRole] = useState("owner");
   const loginRoute = useMatch("/login");
   const signupRoute = useMatch("/signup");
   const isAuthPage = Boolean(loginRoute || signupRoute);
+  function handleLogout() {
+    setRole(null);
+  }
 
   return (
     <>
-      {!isAuthPage && <Header isLoggedIn={isLoggedIn} />}
+      {!isAuthPage && <Header role={role} onLogout={handleLogout} />}
       <ArticleScrollToTop />
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
@@ -86,16 +90,21 @@ export default function App() {
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
 
-        <Route
-          path="/pet-profile"
-          element={
-            isLoggedIn ? (
-              <Page title="Pet Profile" />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        {Object.entries(panelNavigation).flatMap(([panelRole, panel]) =>
+          panel.links.map((link) => (
+            <Route
+              key={link.path}
+              path={link.path}
+              element={
+                role === panelRole ? (
+                  <Page title={link.label} />
+                ) : (
+                  <Navigate to={role ? "/home" : "/login"} replace />
+                )
+              }
+            />
+          )),
+        )}
 
         <Route path="*" element={<Page title="Page not found" />} />
       </Routes>

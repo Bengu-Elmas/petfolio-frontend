@@ -154,6 +154,7 @@ const LoginButton = ({
   disabled = false,
   className = "",
   style,
+  children,
   ...rest
 }) => {
   const buttonRef = useRef(null);
@@ -225,7 +226,9 @@ const LoginButton = ({
 
       reset();
       wakeRef.current = reset;
-      window.addEventListener("pointermove", showNearbyLight, { passive: true });
+      window.addEventListener("pointermove", showNearbyLight, {
+        passive: true,
+      });
       document.documentElement.addEventListener("pointerleave", reset);
       motion.addEventListener("change", reset);
       return () => {
@@ -296,7 +299,8 @@ const LoginButton = ({
     };
 
     const aim = (s) => {
-      if (motion.matches || !s.followMouse || s.disabled || !pointer.known) return null;
+      if (motion.matches || !s.followMouse || s.disabled || !pointer.known)
+        return null;
       const rect = button.getBoundingClientRect();
       const scale = rect.width / view.width || 1;
       const halfX = view.width / 2;
@@ -360,7 +364,8 @@ const LoginButton = ({
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
-      if (!canvas.hasAttribute("data-ready")) canvas.setAttribute("data-ready", "");
+      if (!canvas.hasAttribute("data-ready"))
+        canvas.setAttribute("data-ready", "");
     };
 
     const frame = (now) => {
@@ -519,8 +524,7 @@ const LoginButton = ({
           color-mix(in srgb, ${tint} ${tintOpacity * 100}%, ${baseColor}) 48%,
           color-mix(in srgb, ${baseColor} 88%, black)
         )`,
-        boxShadow:
-          `inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(0,0,0,0.18), 0 10px 22px -6px color-mix(in srgb, ${baseColor} 55%, transparent)`,
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(0,0,0,0.18), 0 10px 22px -6px color-mix(in srgb, ${baseColor} 55%, transparent)`,
         backdropFilter: `blur(${blur}px)`,
         ...style,
       }}
@@ -576,15 +580,19 @@ const LoginButton = ({
         </rect>
       </svg>
       <span className="relative z-[2] inline-flex items-center gap-1">
-        <Link to="/login" className={linkClass}>
-          Log In
-        </Link>
-        <span aria-hidden="true" className="text-white">
-          |
-        </span>
-        <Link to="/signup" className={linkClass}>
-          Sign Up
-        </Link>
+        {children ?? (
+          <>
+            <Link to="/login" className={linkClass}>
+              Log In
+            </Link>
+            <span aria-hidden="true" className="text-white">
+              |
+            </span>
+            <Link to="/signup" className={linkClass}>
+              Sign Up
+            </Link>
+          </>
+        )}
       </span>
     </div>
   );

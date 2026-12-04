@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import LoginButton from "./LoginButton";
+import PanelDropdown from "./PanelDropdown";
 
 function navLinkClass({ isActive }) {
   const base = "inline-flex items-center gap-1.5 whitespace-nowrap";
@@ -11,7 +11,7 @@ function navLinkClass({ isActive }) {
   return `${base} ${color}`;
 }
 
-export default function Header({ isLoggedIn = false }) {
+export default function Header({ role = null, onLogout }) {
   const [isMenuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const iconFilterId = `${menuId}-nav-icon`;
@@ -119,23 +119,11 @@ export default function Header({ isLoggedIn = false }) {
             />
             Articles
           </NavLink>
-
-          {isLoggedIn ? (
-            <NavLink
-              to="/pet-profile"
-              className={navLinkClass}
-              onClick={closeMenu}
-            >
-              <img
-                src="/pet_profile_icon.svg"
-                alt=""
-                className="size-8 shrink-0 xl:size-12"
-              />
-              <span className="[font-variant-ligatures:none]">Pet Profile</span>
-            </NavLink>
-          ) : (
-            <LoginButton />
-          )}
+          <PanelDropdown
+            role={role}
+            onLogout={onLogout}
+            onNavigate={closeMenu}
+          />
         </nav>
       </div>
     </header>
