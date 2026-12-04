@@ -2,11 +2,31 @@ export const panelNavigation = {
   owner: {
     label: "Pet Owner Panel",
     links: [
-      { label: "Dashboard", path: "/owner/dashboard" },
-      { label: "My Pets", path: "/owner/pets" },
-      { label: "Calendar", path: "/owner/calendar" },
-      { label: "Nearby Clinics", path: "/owner/clinics" },
-      { label: "Account", path: "/owner/account" },
+      {
+        label: "Dashboard",
+        path: "/owner/dashboard",
+        icon: "/dashboard.svg",
+      },
+      {
+        label: "My Pets",
+        path: "/owner/pets",
+        icon: "/paw.svg",
+      },
+      {
+        label: "Calendar",
+        path: "/owner/calendar",
+        icon: "/calendar.svg",
+      },
+      {
+        label: "Nearby Clinics",
+        path: "/owner/clinics",
+        icon: "/nearby_clinics.svg",
+      },
+      {
+        label: "Account",
+        path: "/owner/account",
+        icon: "/account.svg",
+      },
     ],
   },
 

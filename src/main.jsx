@@ -5,7 +5,7 @@ import App from "./App.jsx";
 import Footer from "./components/Footer.jsx";
 import "./index.css";
 
-function SiteFooter() {
+export function SiteFooter() {
   const loginRoute = useMatch("/login");
   const signupRoute = useMatch("/signup");
 

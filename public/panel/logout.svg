@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg fill="#fbd3db" xmlns="http://www.w3.org/2000/svg" viewBox="24.500 23.600 24.100 24.100" width="24px" height="24px" xmlns:bx="https://boxy-svg.com">
+  <path d="M 28.056 32.776 L 44.405 32.776 C 44.405 32.776 44.296 36.722 44.296 37.185 C 43.126 37.12 41.778 37.134 41.289 37.2 C 41.256 37.204 41.227 37.209 41.2 37.214 C 40.881 36.905 40.509 36.597 40.159 36.357 C 39.74 36.071 39.328 35.856 38.86 35.671 C 38.369 35.479 37.816 35.317 37.272 35.238 C 36.721 35.159 36.182 35.128 35.576 35.202 C 34.894 35.286 34.066 35.467 33.374 35.78 C 32.669 36.099 31.906 36.658 31.389 37.115 C 30.957 37.498 30.666 37.9 30.397 38.288 C 30.154 38.639 29.993 38.893 29.819 39.335 C 29.596 39.903 29.331 40.849 29.242 41.5 C 29.166 42.057 29.195 42.539 29.242 43.016 C 29.285 43.462 29.364 43.849 29.495 44.279 C 29.634 44.738 29.817 45.229 30.072 45.686 C 30.232 45.974 30.435 46.279 30.648 46.562 L 28.056 46.562 L 28.056 32.776 Z" style="stroke: #fbd3db; stroke-width: 0;"/>
+  <path d="M 36.231 26.063 L 44.784 34.003 L 27.678 34.003 L 36.231 26.063 Z" bx:shape="triangle 27.678 26.063 17.106 7.94 0.5 0 1@9d3045b0" style="stroke: #fbd3db; stroke-width: 2;"/>
+  <ellipse style="stroke: #fbd3db; stroke-width: 0; fill: #344c3d;" cx="36.231" cy="40.433" rx="0.417" ry="0.198"/>
+  <ellipse style="stroke: #fbd3db; stroke-width: 0; fill: #344c3d;" cx="35.875" cy="40.938" rx="0.385" ry="0.347"/>
+  <ellipse style="stroke: #fbd3db; stroke-width: 0; fill: #344c3d;" cx="36.638" cy="40.937" rx="0.385" ry="0.347"/>
+  <ellipse style="stroke: #fbd3db; stroke-width: 0; fill: #344c3d;" cx="35.446" cy="39.687" rx="0.385" ry="0.347"/>
+  <ellipse style="stroke: #fbd3db; stroke-width: 0; fill: #344c3d;" cx="36.946" cy="39.66" rx="0.385" ry="0.347"/>
+  <rect x="40.433" y="26.635" width="1.454" height="3.49" style="stroke: #fbd3db; stroke-width: 1;"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="34.319" cy="45.859" rx="0.632" ry="0.584"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="34.812" cy="45.993" rx="0.561" ry="0.556"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="35.405" cy="45.878" rx="0.632" ry="0.584"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="34.835" cy="45.414" rx="0.803" ry="0.584"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="36.826" cy="45.789" rx="0.632" ry="0.584"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="37.434" cy="45.9" rx="0.561" ry="0.556"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="37.999" cy="45.75" rx="0.632" ry="0.584"/>
+  <ellipse style="stroke-width: 0; stroke: #fbd3db; fill: #344c3d;" cx="37.384" cy="45.352" rx="0.803" ry="0.584"/>
+  <rect x="34.668" y="37.609" width="2.664" height="2.663" style="stroke: #fbd3db;"/>
+  <path d="M 0.815 6.889 H 8.618 L 8.618 4.446 L 13.355 7.866 L 8.618 11.285 L 8.618 8.843 H 0.815 V 6.889 Z" bx:shape="arrow 0.815 4.446 12.54 6.839 1.954 4.737 0 1@c8425861" style="stroke: #fbd3db;" transform="matrix(0.999999, 0.001514, -0.001514, 0.999999, 33.846825, 34.298668)"/>
+</svg>

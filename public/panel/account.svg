@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg fill="#e9f0e4" xmlns="http://www.w3.org/2000/svg" viewBox="25.350 26.300 21.300 21.300" width="24px" height="24px" xmlns:bx="https://boxy-svg.com">
+  <rect x="29.791" y="35.457" width="12.418" height="10.995" style="stroke: #e9f0e4;" rx="4.571" ry="4.571"/>
+  <ellipse style="stroke: #e9f0e4;" cx="36" cy="30.826" rx="3.388" ry="3.388"/>
+  <ellipse style="stroke: #e9f0e4; stroke-opacity: 0; fill: #344c3d;" cx="34.358" cy="29.927" rx="1.067" ry="1.039"/>
+  <ellipse style="stroke: #e9f0e4; stroke-opacity: 0; stroke-width: 1; fill: #344c3d;" cx="37.5" cy="29.942" rx="1.067" ry="1.039"/>
+  <ellipse style="stroke: #e9f0e4; stroke-opacity: 0; stroke-width: 1; fill: #344c3d;" cx="36" cy="32.192" rx="1.689" ry="1.223"/>
+  <ellipse style="stroke-opacity: 0; stroke-width: 1; stroke: #e9f0e4;" cx="36" cy="31.823" rx="1.689" ry="1.067"/>
+  <path d="M 36 35.892 L 36.74 39.331 L 39.597 37.444 L 37.786 40.421 L 41.087 41.192 L 37.786 41.963 L 39.597 44.94 L 36.74 43.053 L 36 46.492 L 35.26 43.053 L 32.403 44.94 L 34.214 41.963 L 30.913 41.192 L 34.214 40.421 L 32.403 37.444 L 35.26 39.331 Z" bx:shape="star 36 41.192 5.087 5.3 0.38 8 1@71e93811" style="stroke-width: 0px; transform-box: fill-box; transform-origin: 50% 50%; stroke: #e9f0e4; fill: #344c3d;" transform="matrix(0.999935, 0.011419, -0.011419, 0.999935, -0.000004, -0.283085)"/>
+</svg>

@@ -245,9 +245,12 @@ const BlurText = ({
   const [phase, setPhase] = useState(() => startPhase(trigger));
   const firstPhase = useRef(phase).current;
   const [focusWord, setFocusWord] = useState(-1);
-  const settledRef = useRef(phase === "rest");
+  const [settled, setSettled] = useState(phase === "rest");
   const completeRef = useRef(onAnimationComplete);
-  completeRef.current = onAnimationComplete;
+
+  useEffect(() => {
+    completeRef.current = onAnimationComplete;
+  }, [onAnimationComplete]);
 
   const fx = useMemo(
     () => buildEffect(effect, direction, blur, distance),
@@ -316,14 +319,6 @@ const BlurText = ({
 
   useEffect(() => {
     if (phase !== "from") return undefined;
-    if (trigger === "load") {
-      setPhase("in");
-      return undefined;
-    }
-    if (trigger === "hover" || trigger === "click") {
-      setPhase("rest");
-      return undefined;
-    }
     const element = ref.current;
     if (!element) return undefined;
     const observer = new IntersectionObserver(
@@ -341,10 +336,11 @@ const BlurText = ({
 
   useEffect(() => {
     let timer = 0;
+    let settleTimer = 0;
     if (phase === "in") {
-      settledRef.current = false;
+      settleTimer = window.setTimeout(() => setSettled(false), 0);
       timer = window.setTimeout(() => {
-        settledRef.current = true;
+        setSettled(true);
         completeRef.current?.();
         if (loop)
           timer = window.setTimeout(
@@ -353,17 +349,20 @@ const BlurText = ({
           );
       }, inTotal);
     } else if (phase === "rest") {
-      settledRef.current = true;
+      settleTimer = window.setTimeout(() => setSettled(true), 0);
       if (loop)
         timer = window.setTimeout(
           () => setPhase("out"),
           Math.max(0, loopDelay) * 1000,
         );
     } else if (phase === "out") {
-      settledRef.current = false;
+      settleTimer = window.setTimeout(() => setSettled(false), 0);
       timer = window.setTimeout(() => setPhase("in"), outTotal);
     }
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(settleTimer);
+    };
   }, [phase, loop, loopDelay, inTotal, outTotal]);
 
   const replay = () => {
@@ -372,7 +371,7 @@ const BlurText = ({
   };
 
   const handleEnter = () => {
-    if (settledRef.current) replay();
+    if (settled) replay();
   };
 
   const inTransition = (rank) => {
@@ -475,6 +474,7 @@ const BlurText = ({
         onClick={trigger === "click" ? replay : undefined}
       >
         <span className="sr-only select-none">{text}</span>
+        {/* eslint-disable-next-line react-hooks/refs -- mapped spans only read refs through event callbacks */}
         {groups.map((indices, w) => (
           <span
             key={`word-${w}`}

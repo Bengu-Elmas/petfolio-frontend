@@ -20,17 +20,18 @@ export default function PanelDropdown({ role, onLogout, onNavigate }) {
 
     function handleEscape(event) {
       if (event.key === "Escape" && isOpen) {
+        event.stopPropagation();
         setIsOpen(false);
         triggerRef.current?.focus();
       }
     }
 
     document.addEventListener("pointerdown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleEscape, true);
 
     return () => {
       document.removeEventListener("pointerdown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleEscape, true);
     };
   }, [isOpen]);
 
@@ -48,7 +49,7 @@ export default function PanelDropdown({ role, onLogout, onNavigate }) {
           aria-expanded={isOpen}
           aria-controls={menuId}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex cursor-pointer items-center gap-3 rounded-full px-3 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex cursor-pointer items-center gap-3 rounded-full px-3 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-page"
         >
           {panel.label}
 
@@ -76,17 +77,17 @@ export default function PanelDropdown({ role, onLogout, onNavigate }) {
         aria-label={panel.label}
         inert={!isOpen}
         className={`relative z-50 mt-3 w-full
-  origin-top-right rounded-2xl
-  border border-cyan-100/20
-  bg-evergreen p-2 text-white
-  shadow-[0_10px_35px_rgba(0,0,0,0.25)]
-  xl:absolute xl:right-0 xl:top-full xl:w-72
-  motion-safe:transition-all motion-safe:duration-200
-  ${
-    isOpen
-      ? "visible translate-y-0 scale-100 opacity-100"
-      : "hidden xl:block xl:invisible xl:-translate-y-2 xl:scale-95 xl:opacity-0"
-  }`}
+          origin-top-right rounded-2xl
+          border border-sage-400/30
+          bg-evergreen p-2.5 text-page
+          shadow-xl shadow-forest/25
+          xl:absolute xl:right-0 xl:top-full xl:w-72
+          motion-safe:transition-all motion-safe:duration-200
+          ${
+            isOpen
+              ? "visible translate-y-0 scale-100 opacity-100"
+              : "hidden xl:block xl:invisible xl:-translate-y-2 xl:scale-95 xl:opacity-0"
+          }`}
       >
         {panel.links.map((link) => (
           <NavLink
@@ -97,20 +98,51 @@ export default function PanelDropdown({ role, onLogout, onNavigate }) {
               onNavigate?.();
             }}
             className={({ isActive }) =>
-              `block rounded-xl px-4 py-3 text-sm font-semibold
-              focus-visible:outline-2 focus-visible:outline-white
-              motion-safe:transition-colors ${
+              `group flex min-h-12 items-center gap-3
+              rounded-xl px-3 py-2
+              text-lg font-bold leading-tight xl:text-xl
+              focus-visible:outline-2
+              focus-visible:outline-sage-200
+              motion-safe:transition-colors
+              motion-safe:duration-200 ${
                 isActive
-                  ? "bg-white/20 text-white"
-                  : "text-white/90 hover:bg-white/10"
+                  ? "bg-sage-400/25 text-band"
+                  : "text-page hover:bg-sage-400/15"
               }`
             }
           >
-            {link.label}
+            <span
+              className="grid size-7 shrink-0 place-items-center xl:size-9
+                motion-safe:transition-transform
+                motion-safe:duration-200
+                motion-safe:group-hover:scale-105"
+            >
+              {link.icon &&
+                (link.icon === "/paw.svg" ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-7 bg-current xl:size-9"
+                    style={{
+                      mask: "url(/paw.svg) center / contain no-repeat",
+                      WebkitMask: "url(/paw.svg) center / contain no-repeat",
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={`/panel${link.icon}`}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-7 object-contain xl:size-9"
+                    style={{ filter: "none" }}
+                  />
+                ))}
+            </span>
+
+            <span>{link.label}</span>
           </NavLink>
         ))}
 
-        <div className="mx-3 my-2 border-t border-white/15" />
+        <div className="mx-3 my-2 border-t border-sage-400/30" />
 
         <button
           type="button"
@@ -119,9 +151,30 @@ export default function PanelDropdown({ role, onLogout, onNavigate }) {
             onNavigate?.();
             onLogout?.();
           }}
-          className="w-full cursor-pointer rounded-xl px-4 py-3 text-left text-sm font-bold text-rose-200 hover:bg-rose-400/10 focus-visible:outline-2 focus-visible:outline-white"
+          className="group flex min-h-12 w-full cursor-pointer
+            items-center gap-3 rounded-xl px-3 py-2
+            text-left text-lg font-bold leading-tight
+            text-paw-200 xl:text-xl
+            hover:bg-paw-200/10
+            focus-visible:outline-2
+            focus-visible:outline-paw-200
+            motion-safe:transition-colors
+            motion-safe:duration-200"
         >
-          Log Out
+          <span className="grid size-7 shrink-0 place-items-center xl:size-9">
+            <img
+              src="/panel/logout.svg"
+              alt=""
+              aria-hidden="true"
+              className="size-7 object-contain xl:size-9
+                motion-safe:transition-transform
+                motion-safe:duration-200
+                motion-safe:group-hover:scale-105"
+              style={{ filter: "none" }}
+            />
+          </span>
+
+          <span>Log Out</span>
         </button>
       </nav>
     </div>
