@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 49 467 463" xmlns:bx="https://boxy-svg.com">
+  <defs>
+    <bx:grid x="0" y="0" width="102.516" height="85.533" divisions="1"/>
+  </defs>
+  <rect fill="#e9f0e4" x="56.043" y="342.132" width="197.504" height="244.049" rx="94.221" ry="94.221" style="stroke: #344c3d; stroke-width: 12px; "/>
+  <ellipse fill="#e9f0e4" style="stroke: #344c3d;  stroke-width: 12px;" cx="153.221" cy="276.438" rx="74.814" ry="74.5"/>
+  <rect fill="#e9f0e4" x="180.583" y="303.175" width="218.788" height="306.948" rx="94.221" ry="94.221" style="stroke: #344c3d;  stroke-width: 12px;"/>
+  <ellipse fill="#e9f0e4" style="stroke: #344c3d;  stroke-width: 12px;" cx="288.771" cy="236.501" rx="74.814" ry="74.5"/>
+  <path fill="#8fae84" d="M 420.859 62.271 L 443.453 130.61 L 500.741 157.563 L 443.453 184.516 L 420.859 252.855 L 398.265 184.516 L 340.977 157.563 L 398.265 130.61 Z" bx:shape="star 420.859 157.563 79.882 95.292 0.4 4 1@6a802d22" style="stroke: #344c3d; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7px;"/>
+  <path d="M 421.174 79.224 L 442.078 135.384 L 495.081 157.533 L 442.078 179.682 L 421.174 235.842 L 400.27 179.682 L 347.267 157.533 L 400.27 135.384 Z" bx:shape="star 421.174 157.533 73.907 78.309 0.4 4 1@2b5ad8e2" style="stroke: #8fae84; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; fill: #e9f0e4;"/>
+</svg>

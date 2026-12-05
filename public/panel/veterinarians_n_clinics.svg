@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 524 524">
+  <defs><clipPath id="artboard"><rect x="0" y="0" width="512" height="512"/></clipPath></defs><g clip-path="url(#artboard)"><rect y="222.015" width="102.516" height="307.548" rx="20" ry="20" x="13.838" fill="#b0c8a6" stroke="#344c3d" stroke-width="15"/>
+  <rect x="102.516" y="118.241" width="242.801" height="410.064" rx="20" ry="20" fill="#e9f0e4" stroke="#344c3d" stroke-width="15"/>
+  <rect x="330.221" y="222.644" width="158.506" height="307.548" rx="20" ry="20" fill="#b0c8a6" stroke="#344c3d" stroke-width="15"/>
+  <rect x="128.314" y="167.312" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="230.83" y="167.312" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="128.314" y="230.071" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="230.83" y="229.22" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="349.178" y="269.828" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="419.001" y="269.828" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="350.058" y="316.888" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="419.852" y="316.888" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="177.076" y="410.064" width="76.718" height="116.183" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="352.071" y="363.362" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="419.44" y="363.124" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="37.688" y="269.828" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="35.764" y="318.854" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="35.763" y="372.344" width="51.127" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="128.314" y="289.982" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="230.83" y="287.415" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="128.314" y="349.65" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <rect x="230.83" y="348.367" width="76.718" height="37.72" rx="10.484" ry="10.484" fill="#344c3d"/>
+  <path d="M 409.241 0 L 438.004 76.151 L 510.934 106.185 L 438.004 136.219 L 409.241 212.37 L 380.478 136.219 L 307.548 106.185 L 380.478 76.151 Z" fill="#8fae84"/>
+  <path d="M 409.241 29.514 L 429.475 83.579 L 480.779 104.902 L 429.475 126.225 L 409.241 180.29 L 389.007 126.225 L 337.703 104.902 L 389.007 83.579 Z" fill="#e9f0e4"/>
+</g></svg>

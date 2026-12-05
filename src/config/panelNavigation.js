@@ -33,21 +33,57 @@ export const panelNavigation = {
   veterinarian: {
     label: "Veterinary Panel",
     links: [
-      { label: "Dashboard", path: "/vet/dashboard" },
-      { label: "Shared Records", path: "/vet/shared-records" },
-      { label: "Visit Records", path: "/vet/visit-records" },
-      { label: "Account", path: "/vet/account" },
+      {
+        label: "Dashboard",
+        path: "/vet/dashboard",
+        icon: "/dashboard.svg",
+      },
+      {
+        label: "Shared Records",
+        path: "/vet/shared-records",
+        icon: "/shared_records.svg",
+      },
+      {
+        label: "Visit Records",
+        path: "/vet/visit-records",
+        icon: "/visit_records.svg",
+      },
+      {
+        label: "Account",
+        path: "/vet/account",
+        icon: "/account.svg",
+      },
     ],
   },
 
   admin: {
     label: "Admin Panel",
     links: [
-      { label: "Dashboard", path: "/admin/dashboard" },
-      { label: "Users", path: "/admin/users" },
-      { label: "Veterinarians & Clinics", path: "/admin/clinics" },
-      { label: "System Settings", path: "/admin/settings" },
-      { label: "Account", path: "/admin/account" },
+      {
+        label: "Dashboard",
+        path: "/admin/dashboard",
+        icon: "/dashboard.svg",
+      },
+      {
+        label: "Users",
+        path: "/admin/users",
+        icon: "/users.svg",
+      },
+      {
+        label: "Vets & Clinics",
+        path: "/admin/clinics",
+        icon: "/veterinarians_n_clinics.svg",
+      },
+      {
+        label: "System Settings",
+        path: "/admin/settings",
+        icon: "/settings.svg",
+      },
+      {
+        label: "Account",
+        path: "/admin/account",
+        icon: "/account.svg",
+      },
     ],
   },
 };
