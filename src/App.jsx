@@ -24,6 +24,7 @@ import PetShedding from "./pages/articles/PetShedding";
 import CatNeutering from "./pages/articles/CatNeutering";
 import AuthPage from "./pages/AuthPage";
 import { panelNavigation } from "./config/panelNavigation";
+import OwnerDashboard from "./pages/owner/OwnerDashboard";
 
 function Page({ title }) {
   return (
@@ -97,7 +98,11 @@ export default function App() {
               path={link.path}
               element={
                 role === panelRole ? (
-                  <Page title={link.label} />
+                  link.path === "/owner/dashboard" ? (
+                    <OwnerDashboard />
+                  ) : (
+                    <Page title={link.label} />
+                  )
                 ) : (
                   <Navigate to={role ? "/home" : "/login"} replace />
                 )
