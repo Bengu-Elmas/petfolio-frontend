@@ -129,10 +129,6 @@ export default function MyPets() {
           >
             <div className="grid size-20 place-items-center rounded-3xl bg-sage-200 shadow-sm md:size-28">
               <PawIcon className="size-10 text-sage-700 md:size-14" />
-
-              <span className="absolute -right-2 -bottom-2 grid size-9 place-items-center rounded-full border-2 border-band bg-evergreen text-page md:size-10">
-                <Plus size={18} />
-              </span>
             </div>
           </div>
 
