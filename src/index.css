@@ -39,9 +39,17 @@
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.6;
+    word-spacing: 0.05em;
     color: var(--color-ink-soft);
     background-color: var(--color-page);
   }
+
+  h1,
+  h2,
+  h3 {
+    word-spacing: 0.06em;
+  }
+
   :where(a[href], button, input, select, textarea):focus-visible {
     outline: 3px solid var(--color-sage-700);
     outline-offset: 3px;

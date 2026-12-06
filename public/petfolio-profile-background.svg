@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" overflow="hidden">
   <rect width="100%" height="100%" fill="#e9f0e4" />
-  <ellipse cx="101.732%" cy="37.260%" rx="19.823%" ry="26.986%" fill="#f8e5e9" />
-  <ellipse cx="85.032%" cy="81.147%" rx="23.476%" ry="32.089%" fill="#dbead1" />
+  <circle cx="101.732%" cy="37.260%" r="20%" fill="#f8e5e9" />
+  <circle cx="85.032%" cy="81.147%" r="24%" fill="#dbead1" />
   <svg x="-3.5%" y="79.5%" width="7%" height="11%" viewBox="-25.349 814.274 123.669 113.883">
     <g transform="translate(1130.42 458.685) matrix(5.136971, 1.987574, -2.051787, 5.302934, -1096.214966, 410.808685) translate(-1130.42 -458.685)" opacity="0.72">
       <g>

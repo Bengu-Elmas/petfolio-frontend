@@ -3,45 +3,37 @@ import {
   ArrowLeft,
   Download,
   Pencil,
-  Plus,
   Printer,
   QrCode,
 } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
 import { jsPDF } from "jspdf";
-import { mockHealthEvents, mockPets } from "../../data/mockDashboardData";
+import { mockPets } from "../../data/mockDashboardData";
+import EditPetProfile from "./EditPetProfile";
+import PetHealthHistory, { HealthRecordDetails } from "./PetHealthHistory";
+import PetProfileOverview from "./PetProfileOverview";
+import { getPetAgeLabel, petTags, publicPetTag, recordDetails } from "./petProfileData";
+import {
+  backButton,
+  dangerButton,
+  inputClass,
+  panelClass,
+  panelSurface,
+  Paw,
+  PetAvatar,
+  primaryButton,
+  profileButton,
+  softButton,
+} from "./PetProfileUI";
 
 const hourMs = 60 * 60 * 1000;
 const maxShareHours = 48;
 const maxTagNoteLength = 300;
-const defaultContact = { phone: "", address: "" };
-const defaultVisibility = { name: true, phone: false, address: false };
+const defaultContact = { address: "" };
+const defaultVisibility = { name: true, phone: false, address: false, microchip: false, description: false };
 
 const tabs = ["Overview", "Health history", "Sharing"];
-const filters = ["All", "Vaccines", "Visits", "Medication", "Notes"];
-
-const panelSurface =
-  "rounded-3xl border border-sage-200 bg-band shadow-sm shadow-forest/5";
-const panelClass = `${panelSurface} p-4 sm:p-6`;
-
-const buttonLayout =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-700";
-const buttonClass = `${buttonLayout} min-h-10 px-3 text-sm`;
-const profileButton = `${buttonLayout} min-h-12 px-4 text-base sm:px-5`;
-const backButton = `${profileButton} border border-sage-300 bg-band text-sage-800 hover:bg-sage-200`;
-
-const softButton = `${buttonClass} bg-page text-sage-800 hover:bg-sage-200`;
-const primaryButton = `${buttonClass} bg-evergreen text-page hover:bg-forest disabled:cursor-not-allowed disabled:opacity-50`;
-const dangerButton = `${buttonClass} border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100`;
-
-const inputClass =
-  "mt-1 w-full rounded-xl border border-sage-200 bg-page px-3 py-2 text-ink";
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-});
-
 const expiryFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -50,7 +42,6 @@ const expiryFormatter = new Intl.DateTimeFormat("en-US", {
 const demoProfiles = {
   1: {
     allergies: "Chicken",
-    medication: "No current medication recorded.",
     notes: "Prefers a quiet carrier.",
     history: [
       {
@@ -71,8 +62,6 @@ const demoProfiles = {
     veterinarians: [{ id: "kaya", name: "Dr. Kaya", clinic: "Pati Clinic" }],
   },
   2: {
-    allergies: "None recorded.",
-    medication: "No current medication recorded.",
     notes: "Bring his favorite treats to visits.",
     history: [
       {
@@ -88,9 +77,6 @@ const demoProfiles = {
 };
 
 const emptyProfile = {
-  allergies: "None recorded.",
-  medication: "No current medication recorded.",
-  notes: "No important notes yet.",
   history: [],
   veterinarians: [],
 };
@@ -103,12 +89,16 @@ function readDemoData(key, fallback) {
   }
 }
 
-function localDate(value) {
-  return new Date(`${value}T00:00:00`);
+function profileSettingsKey(petId) {
+  return `petfolio-demo-profile:${petId}`;
 }
 
 function publicTagKey(code) {
   return `petfolio-demo-tag:${code}`;
+}
+
+function petDetailsKey(petId) {
+  return `petfolio-demo-pet:${petId}`;
 }
 
 function shareKey(token) {
@@ -116,56 +106,12 @@ function shareKey(token) {
 }
 
 function isShareActive(share, now = Date.now()) {
-  if (
-    !share ||
-    !Number.isFinite(share.createdAt) ||
-    !Number.isFinite(share.expiresAt)
-  ) {
+  if (!share || !Number.isFinite(share.createdAt) || !Number.isFinite(share.expiresAt)) {
     return false;
   }
 
   const lifetime = share.expiresAt - share.createdAt;
-  return (
-    lifetime > 0 && lifetime <= maxShareHours * hourMs && share.expiresAt > now
-  );
-}
-
-function Paw({ className = "size-9" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`${className} shrink-0 bg-sage-700`}
-      style={{
-        mask: "url(/paw.svg) center / contain no-repeat",
-        WebkitMask: "url(/paw.svg) center / contain no-repeat",
-      }}
-    />
-  );
-}
-
-function Overview({ profile, nextEvent }) {
-  const cards = [
-    ["Allergies", profile.allergies],
-    ["Medications", profile.medication],
-    ["Important notes", profile.notes],
-    [
-      "Coming up",
-      nextEvent
-        ? `${dateFormatter.format(localDate(nextEvent.date))} · ${nextEvent.title}`
-        : "No upcoming health events.",
-    ],
-  ];
-
-  return (
-    <section className={`${panelClass} grid gap-3 sm:grid-cols-2`}>
-      {cards.map(([label, value]) => (
-        <div key={label} className="rounded-2xl bg-page p-4">
-          <h2 className="font-bold text-ink">{label}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink-soft">{value}</p>
-        </div>
-      ))}
-    </section>
-  );
+  return lifetime > 0 && lifetime <= maxShareHours * hourMs && share.expiresAt > now;
 }
 
 function QrTagNote({ tagNote, onSaveTagNote }) {
@@ -177,7 +123,7 @@ function QrTagNote({ tagNote, onSaveTagNote }) {
     event.preventDefault();
     if (trimmedNote === tagNote) return;
 
-    onSaveTagNote(trimmedNote);
+    if (!onSaveTagNote(trimmedNote)) return;
     setDraft(trimmedNote);
     setNoteStatus(trimmedNote ? "QR tag note saved." : "QR tag note removed.");
   }
@@ -188,13 +134,9 @@ function QrTagNote({ tagNote, onSaveTagNote }) {
       className={`${panelSurface} p-5 sm:p-7`}
     >
       <label htmlFor="qr-tag-note" className="block text-lg font-bold text-ink">
-        QR tag note{" "}
-        <span className="text-sm font-normal text-ink-soft">(optional)</span>
+        QR tag note <span className="text-sm font-normal text-ink-soft">(optional)</span>
       </label>
-      <p
-        id="qr-tag-note-help"
-        className="mt-2 text-sm leading-relaxed text-ink-soft"
-      >
+      <p id="qr-tag-note-help" className="mt-2 text-sm leading-relaxed text-ink-soft">
         Anyone who scans this tag can read your saved note.
         {tagNote && " Clear the field and save to remove it."}
       </p>
@@ -223,147 +165,10 @@ function QrTagNote({ tagNote, onSaveTagNote }) {
           Save QR note
         </button>
       </div>
-      <p
-        role="status"
-        className={noteStatus ? "mt-2 text-sm text-ink-soft" : "sr-only"}
-      >
+      <p role="status" className={noteStatus ? "mt-2 text-sm text-ink-soft" : "sr-only"}>
         {noteStatus}
       </p>
     </form>
-  );
-}
-
-function HealthHistory({ history, onAdd }) {
-  const [filter, setFilter] = useState("All");
-  const [showForm, setShowForm] = useState(false);
-
-  const entries = history
-    .filter((entry) => filter === "All" || entry.category === filter)
-    .sort((a, b) => b.date.localeCompare(a.date));
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const data = new FormData(event.currentTarget);
-    const title = data.get("title").trim();
-
-    if (!title) return;
-
-    onAdd({
-      id: crypto.randomUUID(),
-      title,
-      category: data.get("category"),
-      date: data.get("date"),
-      author: "You",
-    });
-
-    setFilter("All");
-    setShowForm(false);
-  }
-
-  return (
-    <section className={panelClass}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-ink">Health history</h2>
-
-        {!showForm && (
-          <button
-            type="button"
-            onClick={() => setShowForm(true)}
-            className={primaryButton}
-          >
-            <Plus size={17} aria-hidden="true" />
-            Add entry
-          </button>
-        )}
-      </div>
-
-      {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-4 grid gap-3 rounded-2xl bg-page p-4"
-        >
-          <label className="text-sm font-semibold text-ink">
-            Title
-            <input
-              name="title"
-              required
-              maxLength={100}
-              className={inputClass}
-            />
-          </label>
-
-          <label className="text-sm font-semibold text-ink">
-            Type
-            <select name="category" className={inputClass}>
-              {filters.slice(1).map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-sm font-semibold text-ink">
-            Date
-            <input name="date" type="date" required className={inputClass} />
-          </label>
-
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className={primaryButton}>
-              Save entry
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              className={softButton}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div
-        role="group"
-        aria-label="Filter health records"
-        className="mt-4 flex flex-wrap gap-2"
-      >
-        {filters.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={filter === option}
-            onClick={() => setFilter(option)}
-            className={filter === option ? primaryButton : softButton}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-
-      {entries.length ? (
-        <ol className="mt-5 space-y-4 border-l border-sage-200 pl-4">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <p className="text-sm text-sage-700">
-                <time dateTime={entry.date}>
-                  {dateFormatter.format(localDate(entry.date))}
-                </time>
-                {" · "}
-                {entry.category}
-              </p>
-              <h3 className="font-bold text-ink">{entry.title}</h3>
-              <p className="mt-0.5 text-sm text-ink-soft">
-                Added by {entry.author}
-              </p>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-5 text-sm text-ink-soft">
-          No entries in this category.
-        </p>
-      )}
-    </section>
   );
 }
 
@@ -376,26 +181,30 @@ function Sharing({
   setVeterinarians,
 }) {
   const [selectedIds, setSelectedIds] = useState([]);
+  const [includeAllergies, setIncludeAllergies] = useState(false);
+  const [includeMedications, setIncludeMedications] = useState(false);
   const [duration, setDuration] = useState(24);
   const [status, setStatus] = useState("");
   const selected = history.filter((entry) => selectedIds.includes(entry.id));
+  const allergies = petTags(pet.allergies);
+  const medications = petTags(pet.medication);
+  const summary = [
+    includeAllergies && allergies.length ? { label: "Allergies", tags: allergies } : null,
+    includeMedications && medications.length ? { label: "Medications", tags: medications } : null,
+  ].filter(Boolean);
+  const selectedCount = selected.length + summary.length;
   const [now, setNow] = useState(Date.now);
   const activeLinks = links.filter((link) => isShareActive(link, now));
 
   useEffect(() => {
     const currentTime = Date.now();
     const nextExpiry = Math.min(
-      ...links
-        .filter((link) => isShareActive(link, currentTime))
-        .map((link) => link.expiresAt),
+      ...links.filter((link) => isShareActive(link, currentTime)).map((link) => link.expiresAt),
     );
 
     if (!Number.isFinite(nextExpiry)) return undefined;
 
-    const timeout = window.setTimeout(
-      () => setNow(Date.now()),
-      nextExpiry - currentTime + 1,
-    );
+    const timeout = window.setTimeout(() => setNow(Date.now()), nextExpiry - currentTime + 1);
     return () => window.clearTimeout(timeout);
   }, [links, now]);
 
@@ -413,21 +222,23 @@ function Sharing({
     const hours = Math.min(maxShareHours, Math.max(1, duration));
     const expiresAt = createdAt + hours * hourMs;
 
-    localStorage.setItem(
-      shareKey(token),
-      JSON.stringify({
-        petName: pet.name,
-        records: selected,
-        createdAt,
-        expiresAt,
-      }),
-    );
+    const key = shareKey(token);
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ petName: pet.name, records: selected, summary, createdAt, expiresAt }),
+      );
+      if (!setLinks([...links, { token, createdAt, expiresAt, count: selectedCount }])) {
+        localStorage.removeItem(key);
+        setStatus("Temporary link could not be saved.");
+        return;
+      }
+    } catch {
+      setStatus("Temporary link could not be saved. Check available browser storage.");
+      return;
+    }
 
     setNow(createdAt);
-    setLinks([
-      ...links,
-      { token, createdAt, expiresAt, count: selected.length },
-    ]);
     setStatus("Temporary link created.");
   }
 
@@ -456,8 +267,14 @@ function Sharing({
 
     let y = 31;
 
-    selected.forEach((entry) => {
-      const text = `${entry.date} | ${entry.category} | ${entry.title} | ${entry.author}`;
+    const rows = [
+      ...summary.map(({ label, tags }) => `${label}: ${tags.join(", ")}`),
+      ...selected.map((entry) =>
+        [entry.date, entry.category, entry.title, entry.author, recordDetails(entry), entry.attachment?.name]
+          .filter(Boolean).join(" | "),
+      ),
+    ];
+    rows.forEach((text) => {
       const lines = pdf.splitTextToSize(text, 175);
       const height = lines.length * 6 + 3;
 
@@ -498,7 +315,22 @@ function Sharing({
             </label>
           ))}
 
-          {!history.length && (
+          {[
+            ["Allergies", allergies, includeAllergies, setIncludeAllergies],
+            ["Medications", medications, includeMedications, setIncludeMedications],
+          ].map(([label, tags, checked, onChange]) => tags.length > 0 && (
+            <label key={label} className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(event) => onChange(event.target.checked)}
+                className="size-4 accent-evergreen"
+              />
+              {label}
+            </label>
+          ))}
+
+          {!history.length && !allergies.length && !medications.length && (
             <p className="text-sm text-ink-soft">
               No health records to share yet.
             </p>
@@ -521,7 +353,7 @@ function Sharing({
 
           <button
             type="button"
-            disabled={!selected.length}
+            disabled={!selectedCount}
             onClick={createLink}
             className={primaryButton}
           >
@@ -529,7 +361,7 @@ function Sharing({
           </button>
           <button
             type="button"
-            disabled={!selected.length}
+            disabled={!selectedCount}
             onClick={exportPdf}
             className={`${softButton} disabled:opacity-50`}
           >
@@ -637,16 +469,7 @@ function Sharing({
   );
 }
 
-function PetIdPanel({
-  pet,
-  code,
-  path,
-  visibility,
-  setVisibility,
-  contact,
-  setContact,
-  tagNote,
-}) {
+function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setContact, tagNote, editSearch }) {
   const dialogRef = useRef(null);
   const [imageUrl, setImageUrl] = useState("");
   const [qrError, setQrError] = useState(false);
@@ -674,7 +497,9 @@ function PetIdPanel({
 
   const visibleFields = [
     visibility.name && "pet name",
-    visibility.phone && contact.phone.trim() && "contact phone",
+    visibility.phone && pet.ownerPhone && "contact phone",
+    visibility.microchip && pet.microchip && "microchip number",
+    visibility.description && (pet.color || pet.markings) && "identifying features",
     visibility.address && contact.address.trim() && "address",
     tagNote && "owner’s note",
   ].filter(Boolean);
@@ -741,35 +566,46 @@ function PetIdPanel({
               ["name", "Pet name"],
               ["phone", "Contact phone"],
               ["address", "Address"],
+              ["microchip", "Microchip number"],
+              ["description", "Color and identifying features"],
             ].map(([field, label]) => (
               <div key={field}>
                 <label className="flex items-center justify-between gap-3 text-sm text-ink">
-                  {label}
+                  <span>
+                    {label}
+                    {field === "microchip" && (
+                      <span className="block text-xs text-ink-soft">Not recommended</span>
+                    )}
+                  </span>
                   <input
                     type="checkbox"
                     role="switch"
                     checked={Boolean(visibility[field])}
+                    disabled={(field === "microchip" && !pet.microchip) ||
+                      (field === "description" && !pet.color && !pet.markings)}
                     onChange={(event) =>
-                      setVisibility({
-                        ...visibility,
-                        [field]: event.target.checked,
-                      })
+                      setVisibility({ ...visibility, [field]: event.target.checked })
                     }
                     className="size-4 accent-evergreen"
                   />
                 </label>
 
-                {field !== "name" && visibility[field] && (
+                {field === "address" && visibility.address && (
                   <input
                     aria-label={label}
-                    type={field === "phone" ? "tel" : "text"}
-                    autoComplete={field === "phone" ? "tel" : "street-address"}
-                    value={contact[field]}
-                    onChange={(event) =>
-                      setContact({ ...contact, [field]: event.target.value })
-                    }
+                    autoComplete="street-address"
+                    value={contact.address}
+                    onChange={(event) => setContact({ ...contact, address: event.target.value })}
                     className={inputClass}
                   />
+                )}
+                {field === "phone" && visibility.phone && (
+                  <p className="mt-1 break-words text-sm text-ink-soft">
+                    {pet.ownerPhone || "No owner phone saved."}{" "}
+                    <Link to={{ search: editSearch }} className="font-bold text-sage-700 hover:underline">
+                      Edit owner phone
+                    </Link>
+                  </p>
                 )}
               </div>
             ))}
@@ -792,9 +628,7 @@ function PetIdPanel({
 
   return (
     <>
-      <aside
-        className={`${panelClass} hidden lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:block lg:self-start`}
-      >
+      <aside className={`${panelClass} hidden lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:block lg:self-start`}>
         <h2 className="text-xl font-bold text-ink">Pet ID</h2>
         {renderQrContent()}
       </aside>
@@ -836,11 +670,11 @@ function PetIdPanel({
   );
 }
 
-function Profile({ pet }) {
+function Profile({ pet, editSearch }) {
   const profile = demoProfiles[pet.id] ?? emptyProfile;
   const code = `PF-${String(pet.id).padStart(4, "0")}`;
   const tagPath = `/pet-id/${code}`;
-  const storageKey = `petfolio-demo-profile:${pet.id}`;
+  const storageKey = profileSettingsKey(pet.id);
 
   const [data, setData] = useState(() => {
     const saved = readDemoData(storageKey, {});
@@ -854,34 +688,46 @@ function Profile({ pet }) {
       veterinarians: saved.veterinarians ?? profile.veterinarians,
     };
   });
+  const currentData = useRef(data);
+  const [settingsError, setSettingsError] = useState("");
   const [tab, setTab] = useState("Overview");
   const tabRefs = useRef([]);
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const nextEvent = mockHealthEvents
-    .filter((event) => event.petId === pet.id && localDate(event.date) >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const ageLabel = getPetAgeLabel(pet.birthDate, pet.birthDateApproximate);
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(data));
+    const key = publicTagKey(code);
+    try {
+      localStorage.setItem(key, JSON.stringify(publicPetTag(code, pet, data)));
+    } catch {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // Storage can be entirely unavailable.
+      }
+    }
+  }, [code, data, pet]);
 
-    localStorage.setItem(
-      publicTagKey(code),
-      JSON.stringify({
-        code,
-        name: data.visibility.name ? pet.name : null,
-        phone: data.visibility.phone ? data.contact.phone.trim() || null : null,
-        address: data.visibility.address
-          ? data.contact.address.trim() || null
-          : null,
-        note: data.tagNote || null,
-      }),
-    );
-  }, [code, data, pet.name, storageKey]);
+  function saveSettings(field, value) {
+    const next = { ...currentData.current, [field]: value };
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    currentData.current = next;
+    setData(next);
+  }
 
   function update(field, value) {
-    setData((current) => ({ ...current, [field]: value }));
+    try {
+      saveSettings(field, value);
+      setSettingsError("");
+      return true;
+    } catch {
+      setSettingsError("Changes could not be saved in this browser.");
+      return false;
+    }
+  }
+
+  function addHistoryEntry(entry) {
+    saveSettings("history", [...currentData.current.history, entry]);
   }
 
   function handleTabNavigation(event, index) {
@@ -900,144 +746,169 @@ function Profile({ pet }) {
   }
 
   return (
-    <div className="bg-page bg-[url('/petfolio-profile-background.svg')] bg-[length:100%_100%] bg-right-bottom bg-no-repeat">
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+      <Link
+        to="/owner/pets"
+        className={backButton}
+      >
+        <ArrowLeft size={24} aria-hidden="true" /> My Pets
+      </Link>
+
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <PetAvatar pet={pet} />
+
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-4xl font-bold tracking-tight text-ink">
+            {pet.name}
+          </h1>
+          <p className="mt-1 text-ink-soft">
+            {[pet.species, pet.breed, ageLabel].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+
         <Link
-          to="/owner/pets"
-          className={`${profileButton} text-sage-800 hover:underline`}
+          to={{ search: editSearch }}
+          className={`${profileButton} bg-evergreen text-page hover:bg-forest`}
         >
-          <ArrowLeft size={20} aria-hidden="true" /> My Pets
+          <Pencil size={20} aria-hidden="true" /> Edit
         </Link>
+      </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-3xl bg-sage-200">
-            {pet.avatar ? (
-              <img src={pet.avatar} alt="" className="size-full object-cover" />
-            ) : (
-              <Paw />
-            )}
-          </div>
+      {settingsError && <p role="alert" className="mt-3 text-sm text-danger">{settingsError}</p>}
 
-          <div className="min-w-0 flex-1">
-            <h1 className="break-words text-4xl font-bold tracking-tight text-ink">
-              {pet.name}
-            </h1>
-            <p className="mt-1 text-ink-soft">
-              {pet.species} · {pet.breed} · {pet.age}{" "}
-              {Number(pet.age) === 1 ? "yr" : "yrs"}
-            </p>
-          </div>
+      <div className="mt-6 grid items-start gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
+        <PetIdPanel
+          pet={pet}
+          code={code}
+          path={tagPath}
+          visibility={data.visibility}
+          setVisibility={(value) => update("visibility", value)}
+          contact={data.contact}
+          setContact={(value) => update("contact", value)}
+          tagNote={data.tagNote}
+          editSearch={editSearch}
+        />
 
-          <Link
-            to={`/app/pets/${pet.id}/edit`}
-            className={`${profileButton} bg-evergreen text-page hover:bg-forest`}
-          >
-            <Pencil size={20} aria-hidden="true" /> Edit
-          </Link>
+        <div
+          role="tablist"
+          aria-label="Pet profile"
+          className="flex gap-4 overflow-x-auto border-b border-sage-200 lg:col-start-1 lg:row-start-1"
+        >
+          {tabs.map((label, index) => (
+            <button
+              key={label}
+              ref={(element) => {
+                tabRefs.current[index] = element;
+              }}
+              type="button"
+              role="tab"
+              id={`pet-tab-${index}`}
+              aria-controls={`pet-panel-${index}`}
+              aria-selected={tab === label}
+              tabIndex={tab === label ? 0 : -1}
+              onClick={() => setTab(label)}
+              onKeyDown={(event) => handleTabNavigation(event, index)}
+              className={`shrink-0 border-b-2 px-1 pb-2 text-sm font-bold sm:text-base ${
+                tab === label
+                  ? "border-evergreen text-evergreen"
+                  : "border-transparent text-ink-soft"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        <div className="mt-6 grid items-start gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
-          <PetIdPanel
-            pet={pet}
-            code={code}
-            path={tagPath}
-            visibility={data.visibility}
-            setVisibility={(value) => update("visibility", value)}
-            contact={data.contact}
-            setContact={(value) => update("contact", value)}
-            tagNote={data.tagNote}
-          />
-
-          <div
-            role="tablist"
-            aria-label="Pet profile"
-            className="flex gap-4 overflow-x-auto border-b border-sage-200 lg:col-start-1 lg:row-start-1"
-          >
-            {tabs.map((label, index) => (
-              <button
-                key={label}
-                ref={(element) => {
-                  tabRefs.current[index] = element;
-                }}
-                type="button"
-                role="tab"
-                id={`pet-tab-${index}`}
-                aria-controls={`pet-panel-${index}`}
-                aria-selected={tab === label}
-                tabIndex={tab === label ? 0 : -1}
-                onClick={() => setTab(label)}
-                onKeyDown={(event) => handleTabNavigation(event, index)}
-                className={`shrink-0 border-b-2 px-1 pb-2 text-sm font-bold sm:text-base ${
-                  tab === label
-                    ? "border-evergreen text-evergreen"
-                    : "border-transparent text-ink-soft"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-            {tabs.map((label, index) => (
-              <div
-                key={label}
-                id={`pet-panel-${index}`}
-                role="tabpanel"
-                aria-labelledby={`pet-tab-${index}`}
-                hidden={tab !== label}
-              >
-                {label === "Overview" && (
-                  <Overview profile={profile} nextEvent={nextEvent} />
-                )}
-                {label === "Health history" && (
-                  <HealthHistory
-                    history={data.history}
-                    onAdd={(entry) =>
-                      update("history", [...data.history, entry])
-                    }
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          {tabs.map((label, index) => (
+            <div
+              key={label}
+              id={`pet-panel-${index}`}
+              role="tabpanel"
+              aria-labelledby={`pet-tab-${index}`}
+              hidden={tab !== label}
+            >
+              {label === "Overview" && (
+                <PetProfileOverview pet={pet} history={data.history} />
+              )}
+              {label === "Health history" && (
+                <PetHealthHistory history={data.history} onAdd={addHistoryEntry} />
+              )}
+              {label === "Sharing" && (
+                <div className="space-y-6">
+                  <QrTagNote
+                    tagNote={data.tagNote}
+                    onSaveTagNote={(value) => update("tagNote", value)}
                   />
-                )}
-                {label === "Sharing" && (
-                  <div className="space-y-6">
-                    <QrTagNote
-                      tagNote={data.tagNote}
-                      onSaveTagNote={(value) => update("tagNote", value)}
-                    />
-                    <Sharing
-                      pet={pet}
-                      history={data.history}
-                      links={data.links}
-                      setLinks={(value) => update("links", value)}
-                      veterinarians={data.veterinarians}
-                      setVeterinarians={(value) =>
-                        update("veterinarians", value)
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                  <Sharing
+                    pet={pet}
+                    history={data.history}
+                    links={data.links}
+                    setLinks={(value) => update("links", value)}
+                    veterinarians={data.veterinarians}
+                    setVeterinarians={(value) => update("veterinarians", value)}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
 
 export default function PetProfile() {
   const { petId } = useParams();
-  const pet = mockPets.find((item) => String(item.id) === petId);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const demoPet = mockPets.find((item) => String(item.id) === petId);
 
-  return pet ? (
-    <Profile key={pet.id} pet={pet} />
-  ) : (
-    <main className="mx-auto max-w-7xl px-4 py-8">
-      <Link to="/owner/pets" className={backButton}>
-        <ArrowLeft size={20} aria-hidden="true" /> My Pets
-      </Link>
-      <h1 className="mt-5 text-3xl font-bold text-ink">Pet not found</h1>
-    </main>
+  if (!demoPet) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-8">
+        <Link to="/owner/pets" className={backButton}>
+          <ArrowLeft size={24} aria-hidden="true" /> My Pets
+        </Link>
+        <h1 className="mt-5 text-3xl font-bold text-ink">Pet not found</h1>
+      </main>
+    );
+  }
+
+  const demoProfile = demoProfiles[demoPet.id] ?? emptyProfile;
+  const savedDetails = readDemoData(petDetailsKey(demoPet.id), {});
+  const pet = {
+    ...demoPet,
+    allergies: demoProfile.allergies ?? "",
+    medication: demoProfile.medication ?? "",
+    notes: demoProfile.notes ?? "",
+    ...savedDetails,
+    ownerPhone: savedDetails.ownerPhone ?? readDemoData(profileSettingsKey(demoPet.id), {}).contact?.phone ?? "",
+    id: demoPet.id,
+  };
+  const nextParams = new URLSearchParams(searchParams);
+  const isEditing = searchParams.get("edit") === "1";
+
+  if (isEditing) {
+    nextParams.delete("edit");
+  } else {
+    nextParams.set("edit", "1");
+  }
+
+  return (
+    <div className="bg-page bg-[url('/petfolio-profile-background.svg')] bg-[length:100%_100%] bg-right-bottom bg-no-repeat">
+      {isEditing ? (
+        <EditPetProfile
+          key={pet.id}
+          pet={pet}
+          onSave={(details) =>
+            localStorage.setItem(petDetailsKey(pet.id), JSON.stringify({ ...savedDetails, ...details }))
+          }
+          onClose={() => setSearchParams(nextParams, { replace: true })}
+        />
+      ) : (
+        <Profile key={pet.id} pet={pet} editSearch={`?${nextParams}`} />
+      )}
+    </div>
   );
 }
 
@@ -1051,9 +922,7 @@ export function PublicPetTag() {
         <div className="mx-auto mb-4 grid size-16 place-items-center rounded-2xl bg-sage-200">
           <Paw />
         </div>
-        <h1 className="break-words text-3xl font-bold text-ink">
-          {tag?.name ?? "Pet ID"}
-        </h1>
+        <h1 className="break-words text-3xl font-bold text-ink">{tag?.name ?? "Pet ID"}</h1>
         {tag ? (
           <>
             <p className="mt-2 text-ink-soft">{tag.code}</p>
@@ -1073,12 +942,22 @@ export function PublicPetTag() {
                 Call owner
               </a>
             )}
+            {tag.microchip && (
+              <div className="mt-4 rounded-2xl bg-page p-4 text-left">
+                <h2 className="text-sm font-bold text-ink">Microchip number</h2>
+                <p className="mt-1 break-all text-sm text-ink-soft">{tag.microchip}</p>
+              </div>
+            )}
+            {tag.description && (
+              <div className="mt-4 rounded-2xl bg-page p-4 text-left">
+                <h2 className="text-sm font-bold text-ink">Identifying features</h2>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">{tag.description}</p>
+              </div>
+            )}
             {tag.address && (
               <div className="mt-4 rounded-2xl bg-page p-4 text-left">
                 <h2 className="text-sm font-bold text-ink">Address</h2>
-                <p className="mt-1 break-words text-sm text-ink-soft">
-                  {tag.address}
-                </p>
+                <p className="mt-1 break-words text-sm text-ink-soft">{tag.address}</p>
               </div>
             )}
           </>
@@ -1106,10 +985,7 @@ function SharedRecords({ token }) {
 
     window.addEventListener("storage", handleStorage);
     const timeout = active
-      ? window.setTimeout(
-          () => setShare(null),
-          Math.max(0, share.expiresAt - Date.now() + 1),
-        )
+      ? window.setTimeout(() => setShare(null), Math.max(0, share.expiresAt - Date.now() + 1))
       : undefined;
 
     return () => {
@@ -1126,12 +1002,25 @@ function SharedRecords({ token }) {
         </h1>
         {active ? (
           <ul className="mt-4 divide-y divide-sage-200">
+            {(share.summary ?? []).map(({ label, tags }) => (
+              <li key={label} className="py-3">
+                <p className="font-bold text-ink">{label}</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <li key={tag} className="break-all rounded-full bg-sage-200 px-3 py-1 text-sm text-sage-800">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
             {share.records.map((entry) => (
               <li key={entry.id} className="py-3">
                 <p className="font-bold text-ink">{entry.title}</p>
                 <p className="text-sm text-ink-soft">
                   {entry.date} · {entry.category} · {entry.author}
                 </p>
+                <HealthRecordDetails entry={entry} />
               </li>
             ))}
           </ul>
