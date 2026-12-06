@@ -25,6 +25,7 @@ import CatNeutering from "./pages/articles/CatNeutering";
 import AuthPage from "./pages/AuthPage";
 import { panelNavigation } from "./config/panelNavigation";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
+import MyPets from "./pages/owner/MyPets";
 
 function Page({ title }) {
   return (
@@ -100,6 +101,8 @@ export default function App() {
                 role === panelRole ? (
                   link.path === "/owner/dashboard" ? (
                     <OwnerDashboard />
+                  ) : link.path === "/owner/pets" ? (
+                    <MyPets />
                   ) : (
                     <Page title={link.label} />
                   )
