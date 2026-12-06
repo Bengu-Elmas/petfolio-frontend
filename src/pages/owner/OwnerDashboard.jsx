@@ -5,6 +5,7 @@ import PetSelector from "../../components/dashboard/PetSelector";
 import { mockUser, mockPets } from "../../data/mockDashboardData";
 import ComingUp from "../../components/dashboard/ComingUp";
 import QuickActions from "../../components/dashboard/QuickActions";
+import ActiveShares from "../../components/dashboard/ActiveShares";
 import { mockHealthEvents } from "../../data/mockDashboardData";
 
 export default function OwnerDashboard() {
@@ -15,64 +16,68 @@ export default function OwnerDashboard() {
     (event) => event.petId === selectedPetId,
   );
 
+  const [shares, setShares] = useState(() => [
+    {
+      id: "demo-luna",
+      petName: "Luna",
+      recordLabel: "Vaccination records",
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    },
+  ]);
+
+  function handleRevokeShare(shareId) {
+    setShares((currentShares) =>
+      currentShares.filter((share) => share.id !== shareId),
+    );
+  }
+
   return (
     <main
       className="mx-auto max-w-7xl px-4 py-8
       sm:px-6 sm:py-12 lg:px-8 lg:py-16"
     >
       <section aria-labelledby="dashboard-heading">
-        <div
-          className="flex flex-col gap-5
-          sm:flex-row sm:items-center sm:justify-between"
+        <h1
+          id="dashboard-heading"
+          className="flex flex-wrap items-center gap-3 text-3xl font-bold
+      tracking-tight text-ink sm:text-4xl lg:text-5xl"
         >
-          <div>
-            <h1
-              id="dashboard-heading"
-              className="flex flex-wrap items-center gap-3
-                text-3xl font-bold tracking-tight
-                text-ink sm:text-4xl lg:text-5xl"
-            >
-              Hello, {mockUser.name}!
-              <span
-                aria-hidden="true"
-                className="size-8 shrink-0 bg-sage-700
-                  sm:size-10 lg:size-12"
-                style={{
-                  mask: "url(/paw.svg) center / contain no-repeat",
-                  WebkitMask: "url(/paw.svg) center / contain no-repeat",
-                }}
-              />
-            </h1>
+          Hello, {mockUser.name}!
+          <span
+            aria-hidden="true"
+            className="size-8 shrink-0 bg-sage-700 sm:size-10 lg:size-12"
+            style={{
+              mask: "url(/paw.svg) center / contain no-repeat",
+              WebkitMask: "url(/paw.svg) center / contain no-repeat",
+            }}
+          />
+        </h1>
 
-            <p
-              className="mt-3 text-base text-ink-soft
-              sm:text-lg"
-            >
-              Let's see what's coming up for your little companions.
-            </p>
+        <p className="mt-3 text-base text-ink-soft sm:text-lg">
+          Let's see what's coming up for your little companions.
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 max-w-full">
+            <PetSelector
+              pets={mockPets}
+              selectedPetId={selectedPetId}
+              onSelect={setSelectedPetId}
+            />
           </div>
 
           <Link
             to="/owner/pets"
-            className="inline-flex min-h-12 w-fit
-              items-center justify-center gap-2
-              rounded-full bg-evergreen px-6 py-3
-              text-base font-bold text-page
-              hover:bg-forest
-              motion-safe:transition-colors
-              motion-safe:duration-200"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center
+  gap-2 rounded-full border border-dashed border-sage-700
+  bg-sage-200 px-6 py-3 text-base font-bold text-sage-800
+  hover:bg-sage-300 focus-visible:outline-2
+  focus-visible:outline-offset-2 focus-visible:outline-sage-700
+  motion-safe:transition-colors motion-safe:duration-200"
           >
             <Plus size={22} aria-hidden="true" />
             Add pet
           </Link>
-        </div>
-
-        <div className="mt-7">
-          <PetSelector
-            pets={mockPets}
-            selectedPetId={selectedPetId}
-            onSelect={setSelectedPetId}
-          />
         </div>
       </section>
 
@@ -82,8 +87,11 @@ export default function OwnerDashboard() {
         lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
       >
         <ComingUp pet={selectedPet} events={selectedPetEvents} />
-
         <QuickActions />
+      </div>
+
+      <div className="mt-6 empty:hidden">
+        <ActiveShares shares={shares} onRevoke={handleRevokeShare} />
       </div>
     </main>
   );
