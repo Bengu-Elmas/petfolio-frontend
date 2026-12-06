@@ -78,7 +78,9 @@ export default function OwnerCalendar() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold text-ink sm:text-4xl">Calendar</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+          Calendar
+        </h1>
 
         {pets.length > 0 && (
           <label className="flex items-center gap-3 text-sm font-bold text-ink">

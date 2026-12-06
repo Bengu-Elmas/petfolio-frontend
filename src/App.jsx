@@ -33,6 +33,7 @@ import PetProfile, {
 import AddPet from "./pages/owner/AddPet";
 import AlertDialog from "./components/AlertDialog";
 import OwnerCalendar from "./pages/owner/OwnerCalendar";
+import NearbyClinics from "./pages/owner/NearbyClinics";
 
 function Page({ title }) {
   return (
@@ -115,6 +116,8 @@ export default function App() {
                     <MyPets />
                   ) : link.path === "/owner/calendar" ? (
                     <OwnerCalendar />
+                  ) : link.path === "/owner/clinics" ? (
+                    <NearbyClinics />
                   ) : (
                     <Page title={link.label} />
                   )
