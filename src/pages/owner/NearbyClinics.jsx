@@ -6,9 +6,9 @@ const mapsSearch = "https://www.google.com/maps/search/";
 const inputClass =
   "mt-2 min-h-12 w-full rounded-xl border border-sage-200 bg-page px-4 text-base font-normal text-ink";
 
-export default function NearbyClinics() {
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
+export default function NearbyClinics({ savedLocation }) {
+  const [city, setCity] = useState(savedLocation?.city ?? "");
+  const [district, setDistrict] = useState(savedLocation?.district ?? "");
 
   const area = [district.trim(), city.trim()].filter(Boolean).join(", ");
   const nearbyQuery = encodeURIComponent("yakınımdaki veteriner klinikleri");

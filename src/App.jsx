@@ -34,6 +34,7 @@ import AddPet from "./pages/owner/AddPet";
 import AlertDialog from "./components/AlertDialog";
 import OwnerCalendar from "./pages/owner/OwnerCalendar";
 import NearbyClinics from "./pages/owner/NearbyClinics";
+import OwnerAccount from "./pages/owner/OwnerAccount";
 
 function Page({ title }) {
   return (
@@ -57,6 +58,12 @@ function ArticleScrollToTop() {
 
 export default function App() {
   const [role, setRole] = useState("owner");
+  const [account, setAccount] = useState({
+    name: "",
+    email: "",
+    city: "",
+    district: "",
+  });
   const loginRoute = useMatch("/login");
   const signupRoute = useMatch("/signup");
   const isAuthPage = Boolean(loginRoute || signupRoute);
@@ -117,7 +124,13 @@ export default function App() {
                   ) : link.path === "/owner/calendar" ? (
                     <OwnerCalendar />
                   ) : link.path === "/owner/clinics" ? (
-                    <NearbyClinics />
+                    <NearbyClinics savedLocation={account} />
+                  ) : link.path === "/owner/account" ? (
+                    <OwnerAccount
+                      account={account}
+                      onSave={setAccount}
+                      onLogout={() => setShowLogoutAlert(true)}
+                    />
                   ) : (
                     <Page title={link.label} />
                   )
