@@ -1,6 +1,7 @@
 import { Eye, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { mockHealthEvents, mockPets } from "../../data/mockDashboardData";
+import { getCreatedPets } from "./petProfileData";
 
 const eventLabels = {
   vaccination: "Vaccination",
@@ -117,7 +118,7 @@ export default function MyPets() {
       </h1>
 
       <ul className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {mockPets.map((pet) => (
+        {[...mockPets, ...getCreatedPets()].map((pet) => (
           <li key={pet.id}>
             <PetCard
               pet={pet}

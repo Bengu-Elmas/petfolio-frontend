@@ -30,6 +30,8 @@ import PetProfile, {
   PublicPetTag,
   PublicPetShare,
 } from "./pages/owner/PetProfile";
+import AddPet from "./pages/owner/AddPet";
+import AlertDialog from "./components/AlertDialog";
 
 function Page({ title }) {
   return (
@@ -56,13 +58,16 @@ export default function App() {
   const loginRoute = useMatch("/login");
   const signupRoute = useMatch("/signup");
   const isAuthPage = Boolean(loginRoute || signupRoute);
+  const [showLogoutAlert, setShowLogoutAlert] = useState(false);
   function handleLogout() {
     setRole(null);
   }
 
   return (
     <>
-      {!isAuthPage && <Header role={role} onLogout={handleLogout} />}
+      {!isAuthPage && (
+        <Header role={role} onLogout={() => setShowLogoutAlert(true)} />
+      )}
       <ArticleScrollToTop />
       <Routes>
         <Route path="/" element={<Navigate to="/home" replace />} />
@@ -118,6 +123,16 @@ export default function App() {
           )),
         )}
         <Route
+          path="/app/pets/new"
+          element={
+            role === "owner" ? (
+              <AddPet />
+            ) : (
+              <Navigate to={role ? "/home" : "/login"} replace />
+            )
+          }
+        />
+        <Route
           path="/app/pets/:petId"
           element={
             role === "owner" ? (
@@ -131,6 +146,19 @@ export default function App() {
         <Route path="/share/pets/:token" element={<PublicPetShare />} />
         <Route path="*" element={<Page title="Page not found" />} />
       </Routes>
+      <AlertDialog
+        open={showLogoutAlert}
+        variant="warning"
+        title="Log out?"
+        message="You’ll be signed out. Any unsaved changes will be lost."
+        cancelLabel="Stay signed in"
+        confirmLabel="Log out"
+        onClose={() => setShowLogoutAlert(false)}
+        onConfirm={() => {
+          setShowLogoutAlert(false);
+          handleLogout();
+        }}
+      />
     </>
   );
 }

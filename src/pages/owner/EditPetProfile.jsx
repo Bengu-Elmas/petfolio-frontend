@@ -9,9 +9,11 @@ import {
   softButton,
 } from "./PetProfileUI";
 import { isPetDate, localDateInput, petTags } from "./petProfileData";
+import AlertDialog from "../../components/AlertDialog";
 
 const maxAvatarBytes = 1024 * 1024;
 const avatarTypes = ["image/jpeg", "image/png", "image/webp"];
+
 const listFields = [
   ["allergies", "Allergies"],
   ["medication", "Medications"],
@@ -24,11 +26,13 @@ const identityFields = [
   ["color", "Color"],
   ["markings", "Identifying features"],
 ];
+
 const healthFields = [
   ["foodBrand", "Food brand"],
   ["dailyFood", "Daily amount"],
   ["bloodType", "Blood type"],
 ];
+
 const emergencyFields = [
   ["ownerPhone", "Owner phone"],
   ["secondaryContactName", "Second contact name"],
@@ -36,15 +40,18 @@ const emergencyFields = [
   ["preferredClinic", "Preferred vet or clinic"],
   ["clinicPhone", "Clinic phone"],
 ];
+
 const insuranceFields = [
   ["insuranceProvider", "Insurance provider"],
   ["policyNumber", "Policy number"],
 ];
+
 const noteFields = [
   ["dietNotes", "Diet notes"],
   ["behaviorNotes", "Behavior notes"],
   ["notes", "Important notes"],
 ];
+
 const textFields = [
   ...identityFields,
   ...healthFields,
@@ -56,6 +63,10 @@ const textFields = [
 const fieldsetClass = "space-y-4 border-t border-sage-200 pt-4";
 const legendClass = "pr-3 text-lg font-bold text-ink";
 const fieldGrid = "grid gap-4 sm:grid-cols-2";
+
+function getFormSnapshot(form) {
+  return JSON.stringify([...new FormData(form).entries()]);
+}
 
 function TextField({
   name,
@@ -90,7 +101,7 @@ function TextField({
   );
 }
 
-function TagField({ name, label, tags, onChange }) {
+export function TagField({ name, label, tags, onChange }) {
   const [draft, setDraft] = useState("");
 
   function addTag() {
@@ -107,6 +118,7 @@ function TagField({ name, label, tags, onChange }) {
       >
         {label}
       </label>
+
       <div className="mt-1 flex items-center gap-2">
         <input
           id={`profile-tag-${name}`}
@@ -126,6 +138,7 @@ function TagField({ name, label, tags, onChange }) {
           Add
         </button>
       </div>
+
       {tags.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {tags.map((tag) => (
@@ -151,6 +164,12 @@ function TagField({ name, label, tags, onChange }) {
 }
 
 export default function EditPetProfile({ pet, onSave, onClose }) {
+  const [isDirty, setIsDirty] = useState(false);
+  const [showDiscardAlert, setShowDiscardAlert] = useState(false);
+  const [pendingSave, setPendingSave] = useState(null);
+  const formRef = useRef(null);
+  const initialFormValues = useRef(null);
+
   const [avatar, setAvatar] = useState(pet.avatar);
   const [isReadingPhoto, setIsReadingPhoto] = useState(false);
   const [photoName, setPhotoName] = useState(
@@ -166,10 +185,30 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
 
   useEffect(() => () => photoReader.current?.abort(), []);
 
+  useEffect(() => {
+    if (formRef.current) {
+      initialFormValues.current = getFormSnapshot(formRef.current);
+    }
+  }, []);
+
+  function handleLeave() {
+    const formChanged =
+      formRef.current &&
+      initialFormValues.current !== null &&
+      getFormSnapshot(formRef.current) !== initialFormValues.current;
+
+    if (isDirty || formChanged) {
+      setShowDiscardAlert(true);
+    } else {
+      onClose();
+    }
+  }
+
   function handlePhotoChange(event) {
     photoReader.current?.abort();
     setIsReadingPhoto(false);
     setPhotoError("");
+
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -184,20 +223,24 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
     const reader = new FileReader();
     photoReader.current = reader;
     setIsReadingPhoto(true);
+    setIsDirty(true);
 
     reader.onload = () => {
       setAvatar(reader.result);
       setPhotoName(file.name);
       setIsReadingPhoto(false);
     };
+
     reader.onerror = () => {
       setPhotoError("This photo could not be opened. Try another file.");
       setIsReadingPhoto(false);
     };
+
     reader.readAsDataURL(file);
   }
 
   function removePhoto() {
+    setIsDirty(true);
     photoReader.current?.abort();
     setIsReadingPhoto(false);
     setPhotoError("");
@@ -238,6 +281,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
         String(form.get(field) ?? "").trim(),
       ]),
     );
+
     const tags = Object.fromEntries(
       listFields.map(([field]) => [
         field,
@@ -245,37 +289,44 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
       ]),
     );
 
+    setSaveError("");
+    setPendingSave({
+      name,
+      species,
+      breed,
+      avatar,
+      birthDate,
+      height,
+      birthDateApproximate: Boolean(
+        birthDate && form.has("birthDateApproximate"),
+      ),
+      sex: form.get("sex") ?? "",
+      reproductiveStatus: form.get("reproductiveStatus") ?? "",
+      ...details,
+      ...tags,
+    });
+  }
+
+  function confirmSave() {
+    if (!pendingSave) return;
+
     try {
-      onSave({
-        name,
-        species,
-        breed,
-        avatar,
-        birthDate,
-        height,
-        birthDateApproximate: Boolean(
-          birthDate && form.has("birthDateApproximate"),
-        ),
-        sex: form.get("sex") ?? "",
-        reproductiveStatus: form.get("reproductiveStatus") ?? "",
-        ...details,
-        ...tags,
-      });
+      onSave(pendingSave);
+      setPendingSave(null);
+      onClose();
     } catch {
+      setPendingSave(null);
       setSaveError(
         "Changes could not be saved in this browser. Try a smaller photo.",
       );
-      return;
     }
-
-    onClose();
   }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 [font-variant-ligatures:none] sm:px-6 sm:py-12">
       <button
         type="button"
-        onClick={onClose}
+        onClick={handleLeave}
         className={`${backButton} [font-variant-ligatures:none]`}
       >
         <ArrowLeft size={24} aria-hidden="true" /> Back to profile
@@ -284,13 +335,24 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink [font-variant-ligatures:none] sm:text-4xl">
         Edit pet profile
       </h1>
-      <form onSubmit={handleSubmit} className={`${panelClass} mt-6 space-y-6`}>
+
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        onChange={(event) => {
+          if (event.target.type !== "file") setIsDirty(true);
+        }}
+        className={`${panelClass} mt-6 space-y-6`}
+      >
         <fieldset className={fieldsetClass}>
           <legend className={legendClass}>Basic info</legend>
+
           <div className="flex flex-wrap items-center gap-4">
             <PetAvatar pet={{ avatar }} />
+
             <div className="min-w-0">
               <span className="block font-bold text-ink">Profile photo</span>
+
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input
                   ref={fileInput}
@@ -312,12 +374,14 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                   {isReadingPhoto ? "Reading photo…" : photoName}
                 </p>
               </div>
+
               <p
                 id="edit-pet-photo-help"
                 className="mt-1 text-sm text-ink-soft"
               >
                 JPG, PNG, or WebP up to 1 MB.
               </p>
+
               {(avatar || isReadingPhoto) && (
                 <button
                   type="button"
@@ -327,6 +391,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                   Remove photo
                 </button>
               )}
+
               {photoError && (
                 <p role="alert" className="mt-2 text-sm text-danger">
                   {photoError}
@@ -334,6 +399,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
               )}
             </div>
           </div>
+
           <div className={fieldGrid}>
             {[
               ["name", "Pet name"],
@@ -348,6 +414,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                 required
               />
             ))}
+
             <div>
               <label className="block text-sm font-bold text-ink">
                 Date of birth
@@ -359,6 +426,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                   className={inputClass}
                 />
               </label>
+
               <label className="mt-2 flex items-center gap-2 text-sm text-ink-soft">
                 <input
                   name="birthDateApproximate"
@@ -374,6 +442,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
 
         <fieldset className={fieldsetClass}>
           <legend className={legendClass}>Identity</legend>
+
           <div className={fieldGrid}>
             <label className="text-sm font-bold text-ink">
               Sex
@@ -387,6 +456,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                 <option value="male">Male</option>
               </select>
             </label>
+
             <label className="text-sm font-bold text-ink">
               Spay/neuter status
               <select
@@ -399,6 +469,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                 <option value="intact">Not spayed or neutered</option>
               </select>
             </label>
+
             {identityFields.map(([name, label]) => (
               <TextField
                 key={name}
@@ -412,6 +483,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
 
         <fieldset className={fieldsetClass}>
           <legend className={legendClass}>Health details</legend>
+
           <div className={fieldGrid}>
             <label className="text-sm font-bold text-ink">
               Height (cm, optional)
@@ -424,22 +496,26 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
                 className={inputClass}
               />
             </label>
+
             <TextField
               name="bloodType"
               label="Blood type"
               value={pet.bloodType}
             />
+
             {listFields.map(([name, label]) => (
               <TagField
                 key={name}
                 name={name}
                 label={label}
                 tags={lists[name]}
-                onChange={(tags) =>
-                  setLists((current) => ({ ...current, [name]: tags }))
-                }
+                onChange={(tags) => {
+                  setLists((current) => ({ ...current, [name]: tags }));
+                  setIsDirty(true);
+                }}
               />
             ))}
+
             <TextField
               name="foodBrand"
               label="Food brand"
@@ -451,6 +527,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
               value={pet.dailyFood}
             />
           </div>
+
           {noteFields.map(([name, label]) => (
             <TextField
               key={name}
@@ -464,6 +541,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
 
         <fieldset className={fieldsetClass}>
           <legend className={legendClass}>Emergency contact</legend>
+
           <div className={fieldGrid}>
             {emergencyFields.map(([name, label]) => (
               <TextField
@@ -479,6 +557,7 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
 
         <fieldset className={fieldsetClass}>
           <legend className={legendClass}>Insurance</legend>
+
           <div className={fieldGrid}>
             <TextField
               name="insuranceProvider"
@@ -498,8 +577,9 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
             {saveError}
           </p>
         )}
+
         <div className="flex flex-wrap justify-end gap-3">
-          <button type="button" onClick={onClose} className={softButton}>
+          <button type="button" onClick={handleLeave} className={softButton}>
             Cancel
           </button>
           <button
@@ -511,6 +591,24 @@ export default function EditPetProfile({ pet, onSave, onClose }) {
           </button>
         </div>
       </form>
+
+      <AlertDialog
+        open={showDiscardAlert || Boolean(pendingSave)}
+        variant={pendingSave ? "info" : "warning"}
+        title={pendingSave ? "Save changes?" : "Discard changes?"}
+        message={
+          pendingSave
+            ? "Save the changes you made to this profile?"
+            : "If you leave, you’ll lose the changes you made to this profile."
+        }
+        cancelLabel="Keep editing"
+        confirmLabel={pendingSave ? "Save changes" : "Discard changes"}
+        onClose={() => {
+          setPendingSave(null);
+          setShowDiscardAlert(false);
+        }}
+        onConfirm={pendingSave ? confirmSave : onClose}
+      />
     </main>
   );
 }

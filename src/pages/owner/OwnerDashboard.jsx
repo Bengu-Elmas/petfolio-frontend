@@ -7,10 +7,12 @@ import ComingUp from "../../components/dashboard/ComingUp";
 import QuickActions from "../../components/dashboard/QuickActions";
 import ActiveShares from "../../components/dashboard/ActiveShares";
 import { mockHealthEvents } from "../../data/mockDashboardData";
+import AlertDialog from "../../components/AlertDialog";
 
 export default function OwnerDashboard() {
   const [selectedPetId, setSelectedPetId] = useState(mockPets[0]?.id ?? null);
   const selectedPet = mockPets.find((pet) => pet.id === selectedPetId);
+  const [pendingRevoke, setPendingRevoke] = useState(null);
 
   const selectedPetEvents = mockHealthEvents.filter(
     (event) => event.petId === selectedPetId,
@@ -91,8 +93,23 @@ export default function OwnerDashboard() {
       </div>
 
       <div className="mt-6 empty:hidden">
-        <ActiveShares shares={shares} onRevoke={handleRevokeShare} />
+        <ActiveShares shares={shares} onRevoke={setPendingRevoke} />
       </div>
+      <AlertDialog
+        open={pendingRevoke !== null}
+        variant="warning"
+        title="Revoke access?"
+        message="Anyone using this shared link will lose access to the records."
+        cancelLabel="Keep sharing"
+        confirmLabel="Revoke access"
+        onClose={() => setPendingRevoke(null)}
+        onConfirm={() => {
+          if (pendingRevoke === null) return;
+
+          handleRevokeShare(pendingRevoke);
+          setPendingRevoke(null);
+        }}
+      />
     </main>
   );
 }

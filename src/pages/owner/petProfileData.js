@@ -91,3 +91,26 @@ export function recordDetails(entry) {
     .filter(Boolean)
     .join(" · ");
 }
+export function getCreatedPets() {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith("petfolio-demo-pet:"))
+      .map((key) => JSON.parse(localStorage.getItem(key)))
+      .filter((pet) => pet?.id && Number.isFinite(pet.createdAt))
+      .sort((a, b) => a.createdAt - b.createdAt);
+  } catch {
+    return [];
+  }
+}
+
+export function saveCreatedPet(details, initialHistory = []) {
+  const pet = {
+    ...details,
+    id: crypto.randomUUID(),
+    createdAt: Date.now(),
+    initialHistory,
+  };
+
+  localStorage.setItem(`petfolio-demo-pet:${pet.id}`, JSON.stringify(pet));
+  return pet;
+}

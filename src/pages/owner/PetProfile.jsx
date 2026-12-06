@@ -5,6 +5,7 @@ import {
   Pencil,
   Printer,
   QrCode,
+  Trash2,
 } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import QRCode from "qrcode";
@@ -13,7 +14,13 @@ import { mockPets } from "../../data/mockDashboardData";
 import EditPetProfile from "./EditPetProfile";
 import PetHealthHistory, { HealthRecordDetails } from "./PetHealthHistory";
 import PetProfileOverview from "./PetProfileOverview";
-import { getPetAgeLabel, petTags, publicPetTag, recordDetails } from "./petProfileData";
+import {
+  getPetAgeLabel,
+  petTags,
+  publicPetTag,
+  recordDetails,
+  getCreatedPets,
+} from "./petProfileData";
 import {
   backButton,
   dangerButton,
@@ -26,12 +33,19 @@ import {
   profileButton,
   softButton,
 } from "./PetProfileUI";
+import AlertDialog from "../../components/AlertDialog";
 
 const hourMs = 60 * 60 * 1000;
 const maxShareHours = 48;
 const maxTagNoteLength = 300;
 const defaultContact = { address: "" };
-const defaultVisibility = { name: true, phone: false, address: false, microchip: false, description: false };
+const defaultVisibility = {
+  name: true,
+  phone: false,
+  address: false,
+  microchip: false,
+  description: false,
+};
 
 const tabs = ["Overview", "Health history", "Sharing"];
 const expiryFormatter = new Intl.DateTimeFormat("en-US", {
@@ -106,12 +120,18 @@ function shareKey(token) {
 }
 
 function isShareActive(share, now = Date.now()) {
-  if (!share || !Number.isFinite(share.createdAt) || !Number.isFinite(share.expiresAt)) {
+  if (
+    !share ||
+    !Number.isFinite(share.createdAt) ||
+    !Number.isFinite(share.expiresAt)
+  ) {
     return false;
   }
 
   const lifetime = share.expiresAt - share.createdAt;
-  return lifetime > 0 && lifetime <= maxShareHours * hourMs && share.expiresAt > now;
+  return (
+    lifetime > 0 && lifetime <= maxShareHours * hourMs && share.expiresAt > now
+  );
 }
 
 function QrTagNote({ tagNote, onSaveTagNote }) {
@@ -134,9 +154,13 @@ function QrTagNote({ tagNote, onSaveTagNote }) {
       className={`${panelSurface} p-5 sm:p-7`}
     >
       <label htmlFor="qr-tag-note" className="block text-lg font-bold text-ink">
-        QR tag note <span className="text-sm font-normal text-ink-soft">(optional)</span>
+        QR tag note{" "}
+        <span className="text-sm font-normal text-ink-soft">(optional)</span>
       </label>
-      <p id="qr-tag-note-help" className="mt-2 text-sm leading-relaxed text-ink-soft">
+      <p
+        id="qr-tag-note-help"
+        className="mt-2 text-sm leading-relaxed text-ink-soft"
+      >
         Anyone who scans this tag can read your saved note.
         {tagNote && " Clear the field and save to remove it."}
       </p>
@@ -165,7 +189,10 @@ function QrTagNote({ tagNote, onSaveTagNote }) {
           Save QR note
         </button>
       </div>
-      <p role="status" className={noteStatus ? "mt-2 text-sm text-ink-soft" : "sr-only"}>
+      <p
+        role="status"
+        className={noteStatus ? "mt-2 text-sm text-ink-soft" : "sr-only"}
+      >
         {noteStatus}
       </p>
     </form>
@@ -189,22 +216,33 @@ function Sharing({
   const allergies = petTags(pet.allergies);
   const medications = petTags(pet.medication);
   const summary = [
-    includeAllergies && allergies.length ? { label: "Allergies", tags: allergies } : null,
-    includeMedications && medications.length ? { label: "Medications", tags: medications } : null,
+    includeAllergies && allergies.length
+      ? { label: "Allergies", tags: allergies }
+      : null,
+    includeMedications && medications.length
+      ? { label: "Medications", tags: medications }
+      : null,
   ].filter(Boolean);
   const selectedCount = selected.length + summary.length;
   const [now, setNow] = useState(Date.now);
   const activeLinks = links.filter((link) => isShareActive(link, now));
+  const [pendingStopToken, setPendingStopToken] = useState(null);
+  const [pendingVet, setPendingVet] = useState(null);
 
   useEffect(() => {
     const currentTime = Date.now();
     const nextExpiry = Math.min(
-      ...links.filter((link) => isShareActive(link, currentTime)).map((link) => link.expiresAt),
+      ...links
+        .filter((link) => isShareActive(link, currentTime))
+        .map((link) => link.expiresAt),
     );
 
     if (!Number.isFinite(nextExpiry)) return undefined;
 
-    const timeout = window.setTimeout(() => setNow(Date.now()), nextExpiry - currentTime + 1);
+    const timeout = window.setTimeout(
+      () => setNow(Date.now()),
+      nextExpiry - currentTime + 1,
+    );
     return () => window.clearTimeout(timeout);
   }, [links, now]);
 
@@ -226,15 +264,28 @@ function Sharing({
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ petName: pet.name, records: selected, summary, createdAt, expiresAt }),
+        JSON.stringify({
+          petName: pet.name,
+          records: selected,
+          summary,
+          createdAt,
+          expiresAt,
+        }),
       );
-      if (!setLinks([...links, { token, createdAt, expiresAt, count: selectedCount }])) {
+      if (
+        !setLinks([
+          ...links,
+          { token, createdAt, expiresAt, count: selectedCount },
+        ])
+      ) {
         localStorage.removeItem(key);
         setStatus("Temporary link could not be saved.");
         return;
       }
     } catch {
-      setStatus("Temporary link could not be saved. Check available browser storage.");
+      setStatus(
+        "Temporary link could not be saved. Check available browser storage.",
+      );
       return;
     }
 
@@ -270,8 +321,16 @@ function Sharing({
     const rows = [
       ...summary.map(({ label, tags }) => `${label}: ${tags.join(", ")}`),
       ...selected.map((entry) =>
-        [entry.date, entry.category, entry.title, entry.author, recordDetails(entry), entry.attachment?.name]
-          .filter(Boolean).join(" | "),
+        [
+          entry.date,
+          entry.category,
+          entry.title,
+          entry.author,
+          recordDetails(entry),
+          entry.attachment?.name,
+        ]
+          .filter(Boolean)
+          .join(" | "),
       ),
     ];
     rows.forEach((text) => {
@@ -317,18 +376,29 @@ function Sharing({
 
           {[
             ["Allergies", allergies, includeAllergies, setIncludeAllergies],
-            ["Medications", medications, includeMedications, setIncludeMedications],
-          ].map(([label, tags, checked, onChange]) => tags.length > 0 && (
-            <label key={label} className="flex items-center gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={(event) => onChange(event.target.checked)}
-                className="size-4 accent-evergreen"
-              />
-              {label}
-            </label>
-          ))}
+            [
+              "Medications",
+              medications,
+              includeMedications,
+              setIncludeMedications,
+            ],
+          ].map(
+            ([label, tags, checked, onChange]) =>
+              tags.length > 0 && (
+                <label
+                  key={label}
+                  className="flex items-center gap-2 text-sm text-ink"
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(event) => onChange(event.target.checked)}
+                    className="size-4 accent-evergreen"
+                  />
+                  {label}
+                </label>
+              ),
+          )}
 
           {!history.length && !allergies.length && !medications.length && (
             <p className="text-sm text-ink-soft">
@@ -407,7 +477,7 @@ function Sharing({
                         </button>
                         <button
                           type="button"
-                          onClick={() => stopSharing(link.token)}
+                          onClick={() => setPendingStopToken(link.token)}
                           className={dangerButton}
                         >
                           Stop sharing
@@ -442,12 +512,7 @@ function Sharing({
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setVeterinarians(
-                      veterinarians.filter((item) => item.id !== vet.id),
-                    );
-                    setStatus(`Access revoked for ${vet.name}.`);
-                  }}
+                  onClick={() => setPendingVet(vet)}
                   className={dangerButton}
                 >
                   Revoke
@@ -465,14 +530,57 @@ function Sharing({
       <p role="status" className="break-all text-sm text-sage-700">
         {status}
       </p>
+      <AlertDialog
+        open={pendingStopToken !== null || pendingVet !== null}
+        variant="warning"
+        title={pendingVet ? "Revoke access?" : "Stop sharing?"}
+        message={
+          pendingVet
+            ? `${pendingVet.name} will lose access to this pet’s shared records.`
+            : "Anyone using this link will lose access to the shared records."
+        }
+        cancelLabel="Keep sharing"
+        confirmLabel={pendingVet ? "Revoke access" : "Stop sharing"}
+        onClose={() => {
+          setPendingStopToken(null);
+          setPendingVet(null);
+        }}
+        onConfirm={() => {
+          if (pendingVet) {
+            const updated = setVeterinarians(
+              veterinarians.filter((vet) => vet.id !== pendingVet.id),
+            );
+
+            if (updated) setStatus(`Access revoked for ${pendingVet.name}.`);
+            setPendingVet(null);
+            return;
+          }
+
+          if (pendingStopToken !== null) {
+            stopSharing(pendingStopToken);
+            setPendingStopToken(null);
+          }
+        }}
+      />
     </div>
   );
 }
 
-function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setContact, tagNote, editSearch }) {
+function PetIdPanel({
+  pet,
+  code,
+  path,
+  visibility,
+  setVisibility,
+  contact,
+  setContact,
+  tagNote,
+  editSearch,
+}) {
   const dialogRef = useRef(null);
   const [imageUrl, setImageUrl] = useState("");
   const [qrError, setQrError] = useState(false);
+  const [showPrintError, setShowPrintError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -499,7 +607,9 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
     visibility.name && "pet name",
     visibility.phone && pet.ownerPhone && "contact phone",
     visibility.microchip && pet.microchip && "microchip number",
-    visibility.description && (pet.color || pet.markings) && "identifying features",
+    visibility.description &&
+      (pet.color || pet.markings) &&
+      "identifying features",
     visibility.address && contact.address.trim() && "address",
     tagNote && "owner’s note",
   ].filter(Boolean);
@@ -507,7 +617,10 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
   function printTag() {
     const printWindow = window.open("", "_blank", "width=560,height=640");
 
-    if (!printWindow) return;
+    if (!printWindow) {
+      setShowPrintError(true);
+      return;
+    }
 
     const doc = printWindow.document;
     doc.title = `${code} · Pet ID`;
@@ -574,17 +687,24 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
                   <span>
                     {label}
                     {field === "microchip" && (
-                      <span className="block text-xs text-ink-soft">Not recommended</span>
+                      <span className="block text-xs text-ink-soft">
+                        Not recommended
+                      </span>
                     )}
                   </span>
                   <input
                     type="checkbox"
                     role="switch"
                     checked={Boolean(visibility[field])}
-                    disabled={(field === "microchip" && !pet.microchip) ||
-                      (field === "description" && !pet.color && !pet.markings)}
+                    disabled={
+                      (field === "microchip" && !pet.microchip) ||
+                      (field === "description" && !pet.color && !pet.markings)
+                    }
                     onChange={(event) =>
-                      setVisibility({ ...visibility, [field]: event.target.checked })
+                      setVisibility({
+                        ...visibility,
+                        [field]: event.target.checked,
+                      })
                     }
                     className="size-4 accent-evergreen"
                   />
@@ -595,14 +715,19 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
                     aria-label={label}
                     autoComplete="street-address"
                     value={contact.address}
-                    onChange={(event) => setContact({ ...contact, address: event.target.value })}
+                    onChange={(event) =>
+                      setContact({ ...contact, address: event.target.value })
+                    }
                     className={inputClass}
                   />
                 )}
                 {field === "phone" && visibility.phone && (
                   <p className="mt-1 break-words text-sm text-ink-soft">
                     {pet.ownerPhone || "No owner phone saved."}{" "}
-                    <Link to={{ search: editSearch }} className="font-bold text-sage-700 hover:underline">
+                    <Link
+                      to={{ search: editSearch }}
+                      className="font-bold text-sage-700 hover:underline"
+                    >
                       Edit owner phone
                     </Link>
                   </p>
@@ -628,7 +753,9 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
 
   return (
     <>
-      <aside className={`${panelClass} hidden lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:block lg:self-start`}>
+      <aside
+        className={`${panelClass} hidden lg:sticky lg:top-6 lg:col-start-2 lg:row-start-2 lg:block lg:self-start`}
+      >
         <h2 className="text-xl font-bold text-ink">Pet ID</h2>
         {renderQrContent()}
       </aside>
@@ -666,6 +793,13 @@ function PetIdPanel({ pet, code, path, visibility, setVisibility, contact, setCo
           {renderQrContent()}
         </div>
       </dialog>
+      <AlertDialog
+        open={showPrintError}
+        variant="error"
+        title="Couldn’t open the print window"
+        message="Allow pop-ups for PetFolio and try Print again. You can also download the QR code and print it separately."
+        onClose={() => setShowPrintError(false)}
+      />
     </>
   );
 }
@@ -683,7 +817,7 @@ function Profile({ pet, editSearch }) {
       visibility: { ...defaultVisibility, ...saved.visibility },
       contact: { ...defaultContact, ...saved.contact },
       tagNote: saved.tagNote ?? "",
-      history: saved.history ?? profile.history,
+      history: saved.history ?? pet.initialHistory ?? profile.history,
       links: (saved.links ?? []).filter((link) => isShareActive(link)),
       veterinarians: saved.veterinarians ?? profile.veterinarians,
     };
@@ -707,6 +841,7 @@ function Profile({ pet, editSearch }) {
       }
     }
   }, [code, data, pet]);
+  const [showDeleteAlert, setShowDeleteAlert] = useState(false);
 
   function saveSettings(field, value) {
     const next = { ...currentData.current, [field]: value };
@@ -747,10 +882,7 @@ function Profile({ pet, editSearch }) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
-      <Link
-        to="/owner/pets"
-        className={backButton}
-      >
+      <Link to="/owner/pets" className={backButton}>
         <ArrowLeft size={24} aria-hidden="true" /> My Pets
       </Link>
 
@@ -766,15 +898,29 @@ function Profile({ pet, editSearch }) {
           </p>
         </div>
 
-        <Link
-          to={{ search: editSearch }}
-          className={`${profileButton} bg-evergreen text-page hover:bg-forest`}
-        >
-          <Pencil size={20} aria-hidden="true" /> Edit
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to={{ search: editSearch }}
+            className={`${profileButton} bg-evergreen text-page hover:bg-forest`}
+          >
+            <Pencil size={20} aria-hidden="true" /> Edit
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setShowDeleteAlert(true)}
+            className={`${dangerButton} min-h-12 cursor-pointer`}
+          >
+            <Trash2 size={20} aria-hidden="true" /> Delete pet
+          </button>
+        </div>
       </div>
 
-      {settingsError && <p role="alert" className="mt-3 text-sm text-danger">{settingsError}</p>}
+      {settingsError && (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          {settingsError}
+        </p>
+      )}
 
       <div className="mt-6 grid items-start gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
         <PetIdPanel
@@ -832,7 +978,10 @@ function Profile({ pet, editSearch }) {
                 <PetProfileOverview pet={pet} history={data.history} />
               )}
               {label === "Health history" && (
-                <PetHealthHistory history={data.history} onAdd={addHistoryEntry} />
+                <PetHealthHistory
+                  history={data.history}
+                  onAdd={addHistoryEntry}
+                />
               )}
               {label === "Sharing" && (
                 <div className="space-y-6">
@@ -854,6 +1003,16 @@ function Profile({ pet, editSearch }) {
           ))}
         </div>
       </div>
+      <AlertDialog
+        open={showDeleteAlert}
+        variant="warning"
+        title={`Delete ${pet.name}’s profile?`}
+        message="Are you sure you want to remove this pet from My Pets?"
+        cancelLabel="Cancel"
+        confirmLabel="Delete pet"
+        onClose={() => setShowDeleteAlert(false)}
+        onConfirm={() => setShowDeleteAlert(false)}
+      />
     </main>
   );
 }
@@ -861,7 +1020,9 @@ function Profile({ pet, editSearch }) {
 export default function PetProfile() {
   const { petId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const demoPet = mockPets.find((item) => String(item.id) === petId);
+  const demoPet =
+    mockPets.find((item) => String(item.id) === petId) ??
+    getCreatedPets().find((item) => item.id === petId);
 
   if (!demoPet) {
     return (
@@ -882,7 +1043,10 @@ export default function PetProfile() {
     medication: demoProfile.medication ?? "",
     notes: demoProfile.notes ?? "",
     ...savedDetails,
-    ownerPhone: savedDetails.ownerPhone ?? readDemoData(profileSettingsKey(demoPet.id), {}).contact?.phone ?? "",
+    ownerPhone:
+      savedDetails.ownerPhone ??
+      readDemoData(profileSettingsKey(demoPet.id), {}).contact?.phone ??
+      "",
     id: demoPet.id,
   };
   const nextParams = new URLSearchParams(searchParams);
@@ -901,7 +1065,10 @@ export default function PetProfile() {
           key={pet.id}
           pet={pet}
           onSave={(details) =>
-            localStorage.setItem(petDetailsKey(pet.id), JSON.stringify({ ...savedDetails, ...details }))
+            localStorage.setItem(
+              petDetailsKey(pet.id),
+              JSON.stringify({ ...savedDetails, ...details }),
+            )
           }
           onClose={() => setSearchParams(nextParams, { replace: true })}
         />
@@ -922,7 +1089,9 @@ export function PublicPetTag() {
         <div className="mx-auto mb-4 grid size-16 place-items-center rounded-2xl bg-sage-200">
           <Paw />
         </div>
-        <h1 className="break-words text-3xl font-bold text-ink">{tag?.name ?? "Pet ID"}</h1>
+        <h1 className="break-words text-3xl font-bold text-ink">
+          {tag?.name ?? "Pet ID"}
+        </h1>
         {tag ? (
           <>
             <p className="mt-2 text-ink-soft">{tag.code}</p>
@@ -945,19 +1114,27 @@ export function PublicPetTag() {
             {tag.microchip && (
               <div className="mt-4 rounded-2xl bg-page p-4 text-left">
                 <h2 className="text-sm font-bold text-ink">Microchip number</h2>
-                <p className="mt-1 break-all text-sm text-ink-soft">{tag.microchip}</p>
+                <p className="mt-1 break-all text-sm text-ink-soft">
+                  {tag.microchip}
+                </p>
               </div>
             )}
             {tag.description && (
               <div className="mt-4 rounded-2xl bg-page p-4 text-left">
-                <h2 className="text-sm font-bold text-ink">Identifying features</h2>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">{tag.description}</p>
+                <h2 className="text-sm font-bold text-ink">
+                  Identifying features
+                </h2>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm text-ink-soft">
+                  {tag.description}
+                </p>
               </div>
             )}
             {tag.address && (
               <div className="mt-4 rounded-2xl bg-page p-4 text-left">
                 <h2 className="text-sm font-bold text-ink">Address</h2>
-                <p className="mt-1 break-words text-sm text-ink-soft">{tag.address}</p>
+                <p className="mt-1 break-words text-sm text-ink-soft">
+                  {tag.address}
+                </p>
               </div>
             )}
           </>
@@ -985,7 +1162,10 @@ function SharedRecords({ token }) {
 
     window.addEventListener("storage", handleStorage);
     const timeout = active
-      ? window.setTimeout(() => setShare(null), Math.max(0, share.expiresAt - Date.now() + 1))
+      ? window.setTimeout(
+          () => setShare(null),
+          Math.max(0, share.expiresAt - Date.now() + 1),
+        )
       : undefined;
 
     return () => {
@@ -1007,7 +1187,10 @@ function SharedRecords({ token }) {
                 <p className="font-bold text-ink">{label}</p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {tags.map((tag) => (
-                    <li key={tag} className="break-all rounded-full bg-sage-200 px-3 py-1 text-sm text-sage-800">
+                    <li
+                      key={tag}
+                      className="break-all rounded-full bg-sage-200 px-3 py-1 text-sm text-sage-800"
+                    >
                       {tag}
                     </li>
                   ))}
