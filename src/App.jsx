@@ -26,6 +26,10 @@ import AuthPage from "./pages/AuthPage";
 import { panelNavigation } from "./config/panelNavigation";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import MyPets from "./pages/owner/MyPets";
+import PetProfile, {
+  PublicPetTag,
+  PublicPetShare,
+} from "./pages/owner/PetProfile";
 
 function Page({ title }) {
   return (
@@ -113,7 +117,18 @@ export default function App() {
             />
           )),
         )}
-
+        <Route
+          path="/app/pets/:petId"
+          element={
+            role === "owner" ? (
+              <PetProfile />
+            ) : (
+              <Navigate to={role ? "/home" : "/login"} replace />
+            )
+          }
+        />
+        <Route path="/pet-id/:code" element={<PublicPetTag />} />
+        <Route path="/share/pets/:token" element={<PublicPetShare />} />
         <Route path="*" element={<Page title="Page not found" />} />
       </Routes>
     </>
