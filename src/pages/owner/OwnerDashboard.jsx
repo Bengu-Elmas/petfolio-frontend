@@ -18,14 +18,7 @@ export default function OwnerDashboard() {
     (event) => event.petId === selectedPetId,
   );
 
-  const [shares, setShares] = useState(() => [
-    {
-      id: "demo-luna",
-      petName: "Luna",
-      recordLabel: "Vaccination records",
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    },
-  ]);
+  const [shares, setShares] = useState([]);
 
   function handleRevokeShare(shareId) {
     setShares((currentShares) =>

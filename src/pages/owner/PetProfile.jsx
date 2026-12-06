@@ -53,42 +53,7 @@ const expiryFormatter = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short",
 });
 
-const demoProfiles = {
-  1: {
-    allergies: "Chicken",
-    notes: "Prefers a quiet carrier.",
-    history: [
-      {
-        id: "luna-visit",
-        category: "Visits",
-        title: "Routine checkup",
-        date: "2026-11-24",
-        author: "Dr. Kaya · Pati Clinic",
-      },
-      {
-        id: "luna-note",
-        category: "Notes",
-        title: "Switched to chicken-free food",
-        date: "2026-11-20",
-        author: "You",
-      },
-    ],
-    veterinarians: [{ id: "kaya", name: "Dr. Kaya", clinic: "Pati Clinic" }],
-  },
-  2: {
-    notes: "Bring his favorite treats to visits.",
-    history: [
-      {
-        id: "max-vaccine",
-        category: "Vaccines",
-        title: "Annual vaccination",
-        date: "2026-11-18",
-        author: "Dr. Kaya · Pati Clinic",
-      },
-    ],
-    veterinarians: [],
-  },
-};
+const demoProfiles = {};
 
 const emptyProfile = {
   history: [],
@@ -212,6 +177,7 @@ function Sharing({
   const [includeMedications, setIncludeMedications] = useState(false);
   const [duration, setDuration] = useState(24);
   const [status, setStatus] = useState("");
+  const [showLinkError, setShowLinkError] = useState(false);
   const selected = history.filter((entry) => selectedIds.includes(entry.id));
   const allergies = petTags(pet.allergies);
   const medications = petTags(pet.medication);
@@ -255,13 +221,14 @@ function Sharing({
   }
 
   function createLink() {
-    const token = crypto.randomUUID();
+    setStatus("");
     const createdAt = Date.now();
     const hours = Math.min(maxShareHours, Math.max(1, duration));
     const expiresAt = createdAt + hours * hourMs;
 
-    const key = shareKey(token);
     try {
+      const token = crypto.randomUUID();
+      const key = shareKey(token);
       localStorage.setItem(
         key,
         JSON.stringify({
@@ -273,19 +240,17 @@ function Sharing({
         }),
       );
       if (
-        !setLinks([
-          ...links,
-          { token, createdAt, expiresAt, count: selectedCount },
-        ])
+        !setLinks(
+          [...links, { token, createdAt, expiresAt, count: selectedCount }],
+          { reportError: false },
+        )
       ) {
         localStorage.removeItem(key);
-        setStatus("Temporary link could not be saved.");
+        setShowLinkError(true);
         return;
       }
     } catch {
-      setStatus(
-        "Temporary link could not be saved. Check available browser storage.",
-      );
+      setShowLinkError(true);
       return;
     }
 
@@ -531,6 +496,13 @@ function Sharing({
         {status}
       </p>
       <AlertDialog
+        open={showLinkError}
+        variant="error"
+        title="Couldn’t create the sharing link"
+        message="Try creating the link again."
+        onClose={() => setShowLinkError(false)}
+      />
+      <AlertDialog
         open={pendingStopToken !== null || pendingVet !== null}
         variant="warning"
         title={pendingVet ? "Revoke access?" : "Stop sharing?"}
@@ -580,6 +552,7 @@ function PetIdPanel({
   const dialogRef = useRef(null);
   const [imageUrl, setImageUrl] = useState("");
   const [qrError, setQrError] = useState(false);
+  const [showQrError, setShowQrError] = useState(false);
   const [showPrintError, setShowPrintError] = useState(false);
 
   useEffect(() => {
@@ -592,10 +565,16 @@ function PetIdPanel({
       color: { dark: "#18251d", light: "#ffffff" },
     })
       .then((dataUrl) => {
-        if (!cancelled) setImageUrl(dataUrl);
+        if (cancelled) return;
+        setImageUrl(dataUrl);
+        setQrError(false);
+        setShowQrError(false);
       })
       .catch(() => {
-        if (!cancelled) setQrError(true);
+        if (cancelled) return;
+        setImageUrl("");
+        setQrError(true);
+        setShowQrError(true);
       });
 
     return () => {
@@ -794,6 +773,13 @@ function PetIdPanel({
         </div>
       </dialog>
       <AlertDialog
+        open={showQrError}
+        variant="error"
+        title="Couldn’t generate the QR code"
+        message="Refresh the pet profile to try again."
+        onClose={() => setShowQrError(false)}
+      />
+      <AlertDialog
         open={showPrintError}
         variant="error"
         title="Couldn’t open the print window"
@@ -850,13 +836,17 @@ function Profile({ pet, editSearch }) {
     setData(next);
   }
 
-  function update(field, value) {
+  function update(field, value, { reportError = true } = {}) {
     try {
       saveSettings(field, value);
       setSettingsError("");
       return true;
     } catch {
-      setSettingsError("Changes could not be saved in this browser.");
+      if (reportError) {
+        setSettingsError(
+          "Your changes couldn’t be saved in this browser. Try again.",
+        );
+      }
       return false;
     }
   }
@@ -915,12 +905,6 @@ function Profile({ pet, editSearch }) {
           </button>
         </div>
       </div>
-
-      {settingsError && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {settingsError}
-        </p>
-      )}
 
       <div className="mt-6 grid items-start gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
         <PetIdPanel
@@ -993,7 +977,9 @@ function Profile({ pet, editSearch }) {
                     pet={pet}
                     history={data.history}
                     links={data.links}
-                    setLinks={(value) => update("links", value)}
+                    setLinks={(value, options) =>
+                      update("links", value, options)
+                    }
                     veterinarians={data.veterinarians}
                     setVeterinarians={(value) => update("veterinarians", value)}
                   />
@@ -1003,6 +989,13 @@ function Profile({ pet, editSearch }) {
           ))}
         </div>
       </div>
+      <AlertDialog
+        open={Boolean(settingsError)}
+        variant="error"
+        title="Couldn’t save changes"
+        message={settingsError}
+        onClose={() => setSettingsError("")}
+      />
       <AlertDialog
         open={showDeleteAlert}
         variant="warning"
