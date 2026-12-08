@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Building2, Mail, MapPin, Phone, Trash2, UserPen } from "lucide-react";
+import AccountSecurity from "../../components/AccountSecurity";
 import AlertDialog from "../../components/AlertDialog";
 
 const cardClass = "rounded-3xl border border-sage-200 bg-band p-5 sm:p-7";
@@ -22,7 +23,7 @@ function AccountField({ label, icon: Icon, ...inputProps }) {
   );
 }
 
-export default function OwnerAccount({ account, onSave, onLogout }) {
+export default function OwnerAccount({ account, onSave, onLogout, onChangePassword, onRequestEmailChange }) {
   const [saved, setSaved] = useState(false);
   const [alert, setAlert] = useState(null);
   const nameParts = account.name?.trim().split(/\s+/).filter(Boolean) ?? [];
@@ -36,19 +37,19 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    const phoneField = form.elements.namedItem("phone");
-    const phone = phoneField.value.trim();
-    const digits = phone.replace(/\D/g, "");
-    const validPhone =
-      !phone ||
-      (/^\+?[0-9(). -]+$/.test(phone) && digits.length >= 7 && digits.length <= 15);
-
-    if (!validPhone) {
-      phoneField.setCustomValidity(
-        "Enter a phone number with 7 to 15 digits, or leave it blank.",
-      );
-      phoneField.reportValidity();
-      return;
+    for (const fieldName of ["phone", "emergencyContactPhone"]) {
+      const field = form.elements.namedItem(fieldName);
+      const phone = field.value.trim();
+      const digitCount = phone.replace(/\D/g, "").length;
+      if (phone && (!/^\+?[0-9(). -]+$/.test(phone) || digitCount < 7 || digitCount > 15)) {
+        field.focus();
+        setAlert({
+          variant: "error",
+          title: fieldName === "phone" ? "Check your phone number" : "Check the emergency contact phone",
+          message: "Enter a phone number with 7 to 15 digits, or leave it blank.",
+        });
+        return;
+      }
     }
 
     const nextFirstName = String(data.get("firstName") ?? "").trim();
@@ -58,11 +59,15 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
       firstName: nextFirstName,
       lastName: nextLastName,
       name: [nextFirstName, nextLastName].filter(Boolean).join(" "),
-      email: String(data.get("email") ?? "").trim(),
-      phone,
+      phone: String(data.get("phone") ?? "").trim(),
       city: String(data.get("city") ?? "").trim(),
       district: String(data.get("district") ?? "").trim(),
+      preferredClinic: String(data.get("preferredClinic") ?? "").trim(),
+      emergencyContactName: String(data.get("emergencyContactName") ?? "").trim(),
+      emergencyContactPhone: String(data.get("emergencyContactPhone") ?? "").trim(),
       emailReminders: data.has("emailReminders"),
+      reminderEvents: data.getAll("reminderEvents"),
+      reminderLeadDays: Number(data.get("reminderLeadDays")),
     };
 
     setAlert({
@@ -133,10 +138,9 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
               <AccountField
                 label="Email"
                 icon={Mail}
-                name="email"
                 type="email"
-                autoComplete="email"
-                defaultValue={account.email}
+                value={account.email ?? ""}
+                readOnly
               />
 
               <AccountField
@@ -147,7 +151,6 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
                 autoComplete="tel"
                 defaultValue={account.phone ?? ""}
                 placeholder="+90 555 123 45 67"
-                onInput={(event) => event.currentTarget.setCustomValidity("")}
               />
             </div>
           </section>
@@ -174,6 +177,20 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
                 autoComplete="address-level2"
                 defaultValue={account.district}
               />
+              <div className="sm:col-span-2">
+                <AccountField label="Preferred clinic (optional)" icon={Building2}
+                  name="preferredClinic" defaultValue={account.preferredClinic ?? ""} />
+              </div>
+            </div>
+          </section>
+
+          <section className={cardClass}>
+            <h2 className="text-xl font-bold text-ink">Emergency contact</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <AccountField label="Contact name (optional)" icon={UserPen}
+                name="emergencyContactName" defaultValue={account.emergencyContactName ?? ""} />
+              <AccountField label="Contact phone (optional)" icon={Phone} name="emergencyContactPhone"
+                type="tel" defaultValue={account.emergencyContactPhone ?? ""} />
             </div>
           </section>
 
@@ -202,8 +219,7 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
                   Email reminders
                 </label>
                 <p id="email-reminders-help" className="mt-1 text-sm text-ink-soft">
-                  Get an email 24 hours before a scheduled health event when
-                  reminders become available.
+                  Choose which events you’re reminded about and how early.
                 </p>
               </div>
 
@@ -223,8 +239,39 @@ export default function OwnerAccount({ account, onSave, onLogout }) {
                 />
               </label>
             </div>
+
+            <fieldset className="mt-5">
+              <legend className="text-sm font-bold text-ink">Remind me about</legend>
+              <div className="mt-1 flex flex-wrap gap-x-5">
+                {[
+                  ["vaccination", "Vaccinations"],
+                  ["medication", "Medication"],
+                  ["appointment", "Appointments"],
+                ].map(([value, label]) => (
+                  <label key={value} className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" name="reminderEvents" value={value}
+                      defaultChecked={account.reminderEvents?.includes(value) ?? true}
+                      className="accent-evergreen" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="mt-4 block text-sm font-bold text-ink">
+              Send reminders
+              <select name="reminderLeadDays" defaultValue={account.reminderLeadDays ?? 1}
+                className="ml-0 mt-2 block min-h-11 w-full rounded-xl border border-sage-200 bg-page px-3 text-base sm:w-auto">
+                <option value="1">1 day before</option>
+                <option value="3">3 days before</option>
+                <option value="7">1 week before</option>
+              </select>
+            </label>
           </section>
         </form>
+
+        <AccountSecurity currentEmail={account.email}
+          onChangePassword={onChangePassword} onRequestEmailChange={onRequestEmailChange} />
 
         <section aria-label="Account actions" className={cardClass}>
           <div className="flex flex-wrap items-center gap-3">

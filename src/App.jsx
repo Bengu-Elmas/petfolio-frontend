@@ -38,6 +38,7 @@ import OwnerAccount from "./pages/owner/OwnerAccount";
 import VetDashboard from "./pages/vet/VetDashboard";
 import VetShared from "./pages/vet/VetShared";
 import VetVisitRecords from "./pages/vet/VetVisitRecords";
+import VetAccount from "./pages/vet/VetAccount";
 
 function Page({ title }) {
   return (
@@ -132,7 +133,7 @@ export default function App() {
                     <OwnerAccount
                       account={account}
                       onSave={setAccount}
-                      onLogout={() => setShowLogoutAlert(true)}
+                      onLogout={handleLogout}
                     />
                   ) : link.path === "/vet/dashboard" ? (
                     <VetDashboard />
@@ -140,6 +141,8 @@ export default function App() {
                     <VetShared />
                   ) : link.path === "/vet/visit-records" ? (
                     <VetVisitRecords />
+                  ) : link.path === "/vet/account" ? (
+                    <VetAccount onLogout={handleLogout} />
                   ) : (
                     <Page title={link.label} />
                   )

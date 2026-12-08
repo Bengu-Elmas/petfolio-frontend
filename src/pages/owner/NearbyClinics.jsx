@@ -11,6 +11,10 @@ export default function NearbyClinics({ savedLocation }) {
   const [district, setDistrict] = useState(savedLocation?.district ?? "");
 
   const area = [district.trim(), city.trim()].filter(Boolean).join(", ");
+  const preferredClinic = savedLocation?.preferredClinic?.trim();
+  const preferredQuery = encodeURIComponent(
+    [preferredClinic, savedLocation?.district, savedLocation?.city].filter(Boolean).join(", "),
+  );
   const nearbyQuery = encodeURIComponent("yakınımdaki veteriner klinikleri");
 
   return (
@@ -18,6 +22,20 @@ export default function NearbyClinics({ savedLocation }) {
       <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
         Nearby Clinics
       </h1>
+
+      {preferredClinic && (
+        <section className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage-200 bg-band p-5">
+          <div>
+            <h2 className="text-sm font-semibold text-sage-700">Preferred clinic</h2>
+            <p className="mt-1 font-bold text-ink">{preferredClinic}</p>
+          </div>
+          <a href={`${mapsSearch}?api=1&query=${preferredQuery}`}
+            target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 font-bold text-evergreen hover:underline">
+            Find on Google Maps <ExternalLink size={17} aria-hidden="true" />
+          </a>
+        </section>
+      )}
 
       <section
         aria-labelledby="clinic-search-heading"
