@@ -40,7 +40,7 @@ export const panelNavigation = {
       },
       {
         label: "Shared Records",
-        path: "/vet/shared-records",
+        path: "/vet/shared",
         icon: "/shared_records.svg",
       },
       {

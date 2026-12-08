@@ -35,6 +35,8 @@ import AlertDialog from "./components/AlertDialog";
 import OwnerCalendar from "./pages/owner/OwnerCalendar";
 import NearbyClinics from "./pages/owner/NearbyClinics";
 import OwnerAccount from "./pages/owner/OwnerAccount";
+import VetDashboard from "./pages/vet/VetDashboard";
+import VetShared from "./pages/vet/VetShared";
 
 function Page({ title }) {
   return (
@@ -57,7 +59,7 @@ function ArticleScrollToTop() {
 }
 
 export default function App() {
-  const [role, setRole] = useState("owner");
+  const [role, setRole] = useState("veterinarian");
   const [account, setAccount] = useState({
     name: "",
     email: "",
@@ -131,6 +133,10 @@ export default function App() {
                       onSave={setAccount}
                       onLogout={() => setShowLogoutAlert(true)}
                     />
+                  ) : link.path === "/vet/dashboard" ? (
+                    <VetDashboard />
+                  ) : link.path === "/vet/shared" ? (
+                    <VetShared />
                   ) : (
                     <Page title={link.label} />
                   )
@@ -141,6 +147,16 @@ export default function App() {
             />
           )),
         )}
+        <Route
+          path="/vet/shared/:petId"
+          element={
+            role === "veterinarian" ? (
+              <VetShared />
+            ) : (
+              <Navigate to={role ? "/home" : "/login"} replace />
+            )
+          }
+        />
         <Route
           path="/app/pets/new"
           element={
