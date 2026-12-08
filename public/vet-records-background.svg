@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <symbol id="paw" viewBox="24 24 24 24">
+      <ellipse cx="31.163" cy="32.299" rx="5.49" ry="4.211" transform="matrix(.909941 -.414737 -.026997 1.111277 5.789122 16.558537)" />
+      <ellipse cx="31.163" cy="32.299" rx="5.49" ry="4.211" transform="matrix(-.909941 -.414737 .026997 1.111277 65.633472 16.554939)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.252" ry="3.132" transform="matrix(.997231 .074361 .07355 1.008261 -2.627662 -.81617)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.252" ry="3.132" transform="matrix(-.997231 .074361 -.07355 1.008261 74.340811 -.64577)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.469" ry="2.936" transform="matrix(-.405966 .913888 .750014 .774871 19.195121 -20.614767)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.481" ry="2.988" transform="matrix(-.486117 .873894 .677665 .838877 29.25459 -21.673306)" />
+    </symbol>
+  </defs>
+
+  <ellipse cx="1%" cy="100%" rx="19%" ry="27%" fill="#d6e6cb" opacity=".78" />
+  <ellipse cx="100%" cy="10%" rx="15%" ry="25%" fill="#f3dce5" opacity=".48" />
+  <ellipse cx="100%" cy="100%" rx="15%" ry="18%" fill="#dae8d3" opacity=".66" />
+
+  <svg x="1%" y="77%" width="10%" height="18%" viewBox="0 0 32 32">
+    <use href="#paw" x="4" y="4" width="24" height="24" fill="#90aa85" opacity=".42" transform="rotate(-23 16 16)" />
+  </svg>
+  <svg x="9%" y="64%" width="7%" height="13%" viewBox="0 0 32 32">
+    <use href="#paw" x="4" y="4" width="24" height="24" fill="#90aa85" opacity=".30" transform="rotate(13 16 16)" />
+  </svg>
+  <svg x="89%" y="15%" width="8%" height="15%" viewBox="0 0 32 32">
+    <use href="#paw" x="4" y="4" width="24" height="24" fill="#aabd9f" opacity=".38" transform="rotate(22 16 16)" />
+  </svg>
+  <svg x="93%" y="80%" width="6%" height="12%" viewBox="0 0 32 32">
+    <use href="#paw" x="4" y="4" width="24" height="24" fill="#90aa85" opacity=".33" transform="rotate(-11 16 16)" />
+  </svg>
+</svg>

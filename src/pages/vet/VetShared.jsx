@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useBlocker,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { isPetDate, localDate, localDateInput } from "../owner/petProfileData";
 import AlertDialog from "../../components/AlertDialog";
+import { createVisitPreview, shareAccess as access } from "./vetVisitData";
+import { Trash2 } from "lucide-react";
+import VetRecordsLayout from "./VetRecordsLayout";
 
 const route = "/vet/shared";
 const hour = 3_600_000;
@@ -16,8 +26,17 @@ const warning =
 const topics = ["Vaccinations", "Allergies", "Visit history", "Medications"];
 const recordTypes = {
   Visit: { title: "Reason for visit", placeholder: "Annual check-up" },
-  Vaccination: { title: "Vaccine name", placeholder: "Rabies", nextDate: "Next due date", hint: "If known, e.g. the next booster." },
-  Treatment: { title: "Treatment", placeholder: "Wound dressing", nextDate: "Follow-up date" },
+  Vaccination: {
+    title: "Vaccine name",
+    placeholder: "Rabies",
+    nextDate: "Next due date",
+    hint: "If known, e.g. the next booster.",
+  },
+  Treatment: {
+    title: "Treatment",
+    placeholder: "Wound dressing",
+    nextDate: "Follow-up date",
+  },
   Note: { title: "Title", placeholder: "Aftercare note" },
 };
 const visitField = `${field} border-sage-300 font-normal aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger`;
@@ -53,18 +72,6 @@ function shareLink(share) {
 }
 
 const emptyVet = { id: "", status: "active" };
-
-function access(share, now) {
-  if (share?.status === "revoked") return "revoked";
-  if (share?.status === "expired") return "expired";
-
-  if (share?.status === "active") {
-    const until = new Date(share.expires_at).getTime();
-    if (Number.isFinite(until)) return until > now ? "active" : "expired";
-  }
-
-  return "unavailable";
-}
 
 function AccessPill({ share, now, form = false }) {
   const status = access(share, now);
@@ -249,7 +256,9 @@ function ShareList({ shares, now }) {
           </ul>
         </div>
       ) : (
-        <div className={`${card} grid justify-items-center gap-3 py-8 text-center sm:py-10`}>
+        <div
+          className={`${card} grid justify-items-center gap-3 py-8 text-center sm:py-10`}
+        >
           <span
             aria-hidden="true"
             className="size-14 bg-sage-700 opacity-25 [mask:url('/paw.svg')_center/contain_no-repeat]"
@@ -267,10 +276,21 @@ function ShareList({ shares, now }) {
   );
 }
 
-function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit }) {
+export function VisitForm({
+  share,
+  vet,
+  now,
+  record,
+  onSave,
+  onDelete,
+  onClose,
+  onExit,
+  backLabel,
+}) {
   const [initialValues] = useState(() => ({
     date: record?.date ?? localDateInput(),
-    type: record && Object.hasOwn(recordTypes, record.type) ? record.type : "Visit",
+    type:
+      record && Object.hasOwn(recordTypes, record.type) ? record.type : "Visit",
     title: record?.title ?? "",
     note: record?.note ?? "",
     nextDate: record?.nextDate ?? "",
@@ -289,15 +309,22 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
   const ended = blocked || (status === "active" ? "" : status);
   const canDelete = Boolean(record?.id && vet.id && record.authorId === vet.id);
   const deleteOpen = deleteRequested && canDelete && !ended;
-  const hasChanges = Object.keys(initialValues).some((key) => values[key] !== initialValues[key]);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    !allowLeave.current && (hasChanges || saving) &&
-    (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
+  const hasChanges = Object.keys(initialValues).some(
+    (key) => values[key] !== initialValues[key],
+  );
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !allowLeave.current &&
+      (hasChanges || saving) &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        currentLocation.search !== nextLocation.search),
   );
   const latestBlocker = useRef(blocker);
   const routeBlocked = blocker.state === "blocked";
   const exitOpen = cancelRequested || routeBlocked;
-  const type = Object.hasOwn(recordTypes, values.type) ? recordTypes[values.type] : null;
+  const type = Object.hasOwn(recordTypes, values.type)
+    ? recordTypes[values.type]
+    : null;
   const hasTitle = Boolean(values.title.trim());
   const saveUnavailable = Boolean(ended || saving || !onSave || !hasTitle);
   const author = [vet.name, vet.clinic].filter(Boolean).join(" · ");
@@ -326,7 +353,7 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
     if (saving) return;
     allowLeave.current = true;
     if (routeBlocked) {
-      onExit();
+      onExit?.();
       blocker.proceed();
     } else {
       onClose();
@@ -343,7 +370,9 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
     setValues((current) => ({
       ...current,
       [name]: value,
-      ...(name === "type" && !recordTypes[value].nextDate ? { nextDate: "" } : {}),
+      ...(name === "type" && !recordTypes[value].nextDate
+        ? { nextDate: "" }
+        : {}),
     }));
     setError(null);
   }
@@ -361,7 +390,8 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
     if (!onDelete) {
       setError({
         title: "Delete unavailable",
-        message: "Deleting will be available when the records service is connected.",
+        message:
+          "Deleting will be available when the records service is connected.",
       });
       return;
     }
@@ -428,7 +458,11 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
       return;
     }
     const nextDateField = form.elements.namedItem("nextDate");
-    if (type.nextDate && (nextDateField?.validity.badInput || (values.nextDate && !isPetDate(values.nextDate)))) {
+    if (
+      type.nextDate &&
+      (nextDateField?.validity.badInput ||
+        (values.nextDate && !isPetDate(values.nextDate)))
+    ) {
       showError("nextDate", "Enter a valid next date or leave it blank.");
       return;
     }
@@ -437,7 +471,12 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
       return;
     }
     if (!onSave) {
-      setError({ title: "Saving unavailable", message: "Saving will be available when the records service is connected.", variant: "info" });
+      setError({
+        title: "Saving unavailable",
+        message:
+          "Saving will be available when the records service is connected.",
+        variant: "info",
+      });
       return;
     }
 
@@ -454,8 +493,13 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
       });
       finish(result);
     } catch (failure) {
-      if (failure?.status === 403 || failure?.status === 410) setBlocked(failure.reason ?? "unavailable");
-      else setError({ message: "The record could not be saved. Your changes are still in the form." });
+      if (failure?.status === 403 || failure?.status === 410)
+        setBlocked(failure.reason ?? "unavailable");
+      else
+        setError({
+          message:
+            "The record could not be saved. Your changes are still in the form.",
+        });
     } finally {
       setOperation("");
     }
@@ -464,46 +508,82 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
   const formWarning = ended
     ? {
         title: "Access to the record has ended",
-        message: ended === "revoked"
-          ? `The owner stopped sharing. This record was not ${lastMutation === "delete" ? "deleted" : "saved"}.`
-          : ended === "expired"
-            ? `Access ended. This record was not ${lastMutation === "delete" ? "deleted" : "saved"} because the owner's sharing has ended.`
-            : "Access to this pet's records has ended.",
+        message:
+          ended === "revoked"
+            ? `The owner stopped sharing. This record was not ${lastMutation === "delete" ? "deleted" : "saved"}.`
+            : ended === "expired"
+              ? `Access ended. This record was not ${lastMutation === "delete" ? "deleted" : "saved"} because the owner's sharing has ended.`
+              : "Access to this pet's records has ended.",
       }
-    : error ? { title: "Record could not be saved", variant: "error", ...error } : null;
+    : error
+      ? { title: "Record could not be saved", variant: "error", ...error }
+      : null;
 
   function validationProps(name, hint) {
     const invalid = error?.field === name;
     return {
       "aria-invalid": invalid || undefined,
-      "aria-describedby": [hint, invalid && "visit-field-error"].filter(Boolean).join(" ") || undefined,
+      "aria-describedby":
+        [hint, invalid && "visit-field-error"].filter(Boolean).join(" ") ||
+        undefined,
     };
   }
 
   return (
     <div className="mx-auto max-w-2xl">
-      <button type="button" className="mb-4 inline-flex min-h-11 items-center font-bold text-sage-700 hover:underline" onClick={requestCancel} disabled={saving}>
-        ← {share.petName}'s records
+      <button
+        type="button"
+        className="mb-4 inline-flex min-h-11 items-center font-bold text-sage-700 hover:underline"
+        onClick={requestCancel}
+        disabled={saving}
+      >
+        ← {backLabel ?? `${share.petName}'s records`}
       </button>
       <div className={`${card} space-y-5`}>
         <header className="flex flex-wrap items-center gap-3 sm:gap-4">
           <Monogram name={share.petName} large />
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold text-ink">{record ? "Edit visit record" : "Add visit record"}</h1>
-            <p className="break-words text-ink-soft">{share.petName}{share.owner ? ` · Owner: ${share.owner}` : ""}</p>
+            <h1 className="text-2xl font-bold text-ink">
+              {record ? "Edit visit record" : "Add visit record"}
+            </h1>
+            <p className="break-words text-ink-soft">
+              {share.petName}
+              {share.owner ? ` · Owner: ${share.owner}` : ""}
+            </p>
           </div>
           {!ended && <AccessPill share={share} now={now} form />}
         </header>
-        {ended && <p role="alert" className={warning}>{formWarning.message}</p>}
+        {ended && (
+          <p role="alert" className={warning}>
+            {formWarning.message}
+          </p>
+        )}
 
         <form className="space-y-5" onSubmit={submit} noValidate>
           <fieldset disabled={saving} className="space-y-4">
             <div>
-              <p id="visit-record-type" className="font-medium text-ink">Type <span aria-hidden="true">*</span></p>
-              <div role="radiogroup" aria-required="true" aria-labelledby="visit-record-type" {...validationProps("type")} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <p id="visit-record-type" className="font-medium text-ink">
+                Type <span aria-hidden="true">*</span>
+              </p>
+              <div
+                role="radiogroup"
+                aria-required="true"
+                aria-labelledby="visit-record-type"
+                {...validationProps("type")}
+                className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"
+              >
                 {Object.keys(recordTypes).map((option) => (
                   <label key={option} className="cursor-pointer">
-                    <input type="radio" name="type" value={option} checked={values.type === option} onChange={change} required disabled={Boolean(ended)} className="peer sr-only" />
+                    <input
+                      type="radio"
+                      name="type"
+                      value={option}
+                      checked={values.type === option}
+                      onChange={change}
+                      required
+                      disabled={Boolean(ended)}
+                      className="peer sr-only"
+                    />
                     <span className="flex min-h-11 items-center justify-center rounded-xl border border-sage-300 px-2 text-center text-sm font-medium peer-checked:border-evergreen peer-checked:bg-evergreen peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-evergreen">
                       {option}
                     </span>
@@ -515,33 +595,100 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block font-medium">
                 Date <span aria-hidden="true">*</span>
-                <input className={visitField} type="date" name="date" value={values.date} max={localDateInput()} required readOnly={Boolean(ended)} onChange={change} {...validationProps("date")} />
+                <input
+                  className={visitField}
+                  type="date"
+                  name="date"
+                  value={values.date}
+                  max={localDateInput()}
+                  required
+                  readOnly={Boolean(ended)}
+                  onChange={change}
+                  {...validationProps("date")}
+                />
               </label>
               {type?.nextDate && (
                 <label className="block font-medium">
-                  {type.nextDate} <span className="text-sm font-normal text-ink-soft">(optional)</span>
-                  <input className={visitField} type="date" name="nextDate" value={values.nextDate} min={values.date} readOnly={Boolean(ended)} onChange={change} {...validationProps("nextDate", type.hint && "visit-next-date-hint")} />
-                  {type.hint && <span id="visit-next-date-hint" className="mt-1 block text-sm font-normal text-ink-soft">{type.hint}</span>}
+                  {type.nextDate}{" "}
+                  <span className="text-sm font-normal text-ink-soft">
+                    (optional)
+                  </span>
+                  <input
+                    className={visitField}
+                    type="date"
+                    name="nextDate"
+                    value={values.nextDate}
+                    min={values.date}
+                    readOnly={Boolean(ended)}
+                    onChange={change}
+                    {...validationProps(
+                      "nextDate",
+                      type.hint && "visit-next-date-hint",
+                    )}
+                  />
+                  {type.hint && (
+                    <span
+                      id="visit-next-date-hint"
+                      className="mt-1 block text-sm font-normal text-ink-soft"
+                    >
+                      {type.hint}
+                    </span>
+                  )}
                 </label>
               )}
             </div>
 
             <label className="block font-medium">
               {type?.title ?? "Title"} <span aria-hidden="true">*</span>
-              <input className={visitField} name="title" value={values.title} placeholder={type?.placeholder} list={values.type === "Vaccination" ? "visit-vaccine-names" : undefined} required maxLength={120} readOnly={Boolean(ended)} onChange={change} {...validationProps("title")} />
+              <input
+                className={visitField}
+                name="title"
+                value={values.title}
+                placeholder={type?.placeholder}
+                list={
+                  values.type === "Vaccination"
+                    ? "visit-vaccine-names"
+                    : undefined
+                }
+                required
+                maxLength={120}
+                readOnly={Boolean(ended)}
+                onChange={change}
+                {...validationProps("title")}
+              />
             </label>
             {values.type === "Vaccination" && (
               <datalist id="visit-vaccine-names">
-                {["Rabies", "Combo", "FVRCP", "DHPP", "Bordetella"].map((vaccine) => <option key={vaccine} value={vaccine} />)}
+                {["Rabies", "Combo", "FVRCP", "DHPP", "Bordetella"].map(
+                  (vaccine) => (
+                    <option key={vaccine} value={vaccine} />
+                  ),
+                )}
               </datalist>
             )}
             <label className="block font-medium">
-              Note <span className="text-sm font-normal text-ink-soft">(optional)</span>
-              <textarea className={visitField} name="note" value={values.note} rows={4} maxLength={4000} placeholder="What was done, findings, advice for the owner" readOnly={Boolean(ended)} onChange={change} />
+              Note{" "}
+              <span className="text-sm font-normal text-ink-soft">
+                (optional)
+              </span>
+              <textarea
+                className={visitField}
+                name="note"
+                value={values.note}
+                rows={4}
+                maxLength={4000}
+                placeholder="What was done, findings, advice for the owner"
+                readOnly={Boolean(ended)}
+                onChange={change}
+              />
             </label>
           </fieldset>
 
-          {!ended && error?.field && <p id="visit-field-error" className="text-sm text-danger">{error.message}</p>}
+          {!ended && error?.field && (
+            <p id="visit-field-error" className="text-sm text-danger">
+              {error.message}
+            </p>
+          )}
           {!ended && !onSave && import.meta.env.DEV && (
             <p className="border-l-2 border-sage-300 bg-sage-100 px-3 py-2 text-sm text-ink-soft">
               Saving will be available when the records service is connected.
@@ -549,20 +696,52 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
           )}
 
           <div className="space-y-1 text-sm text-ink-soft">
-            {author && <p>Recorded as <strong className="text-ink">{author}</strong></p>}
+            {author && (
+              <p>
+                Recorded as <strong className="text-ink">{author}</strong>
+              </p>
+            )}
             <p>The owner will see this record in {share.petName}'s timeline.</p>
           </div>
 
           <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-start gap-3 border-t border-sage-200 bg-band px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:px-0 sm:py-0">
             <div>
-              <button type="submit" className={button} aria-disabled={saveUnavailable} aria-describedby={!hasTitle && !ended ? "visit-save-hint" : undefined}>
+              <button
+                type="submit"
+                className={`${button} gap-2`}
+                aria-disabled={saveUnavailable}
+                aria-describedby={
+                  !hasTitle && !ended ? "visit-save-hint" : undefined
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-4 shrink-0 bg-current [mask:url('/paw.svg')_center/contain_no-repeat]"
+                />
                 {operation === "save" ? "Saving…" : "Save record"}
               </button>
-              {!hasTitle && !ended && <p id="visit-save-hint" className="mt-1 text-xs text-ink-soft">Fill in the title to save.</p>}
+              {!hasTitle && !ended && (
+                <p id="visit-save-hint" className="mt-1 text-xs text-ink-soft">
+                  Fill in the title to save.
+                </p>
+              )}
             </div>
-            <button type="button" className="min-h-11 rounded-xl px-4 font-bold text-sage-700" onClick={requestCancel} disabled={saving}>Cancel</button>
+            <button
+              type="button"
+              className="min-h-11 rounded-xl px-4 font-bold text-sage-700"
+              onClick={requestCancel}
+              disabled={saving}
+            >
+              Cancel
+            </button>
             {canDelete && !ended && (
-              <button type="button" className="min-h-11 rounded-xl border border-sage-300 px-4 font-bold text-paw-ink hover:bg-sage-100 sm:ml-auto" onClick={requestDelete} disabled={saving}>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-paw-300/70 bg-paw-200/55 px-4 font-bold text-paw-ink hover:bg-paw-200 disabled:opacity-50 sm:ml-auto"
+                onClick={requestDelete}
+                disabled={saving}
+              >
+                <Trash2 aria-hidden="true" className="size-4 shrink-0" />
                 {operation === "delete" ? "Deleting…" : "Delete record"}
               </button>
             )}
@@ -570,25 +749,66 @@ function VisitForm({ share, vet, now, record, onSave, onDelete, onClose, onExit 
         </form>
 
         <AlertDialog
-          open={exitOpen || deleteOpen || Boolean(formWarning && dismissedWarning !== formWarning.message)}
-          variant={exitOpen ? (saving ? "info" : "warning") : deleteOpen ? "warning" : formWarning?.variant ?? "warning"}
-          title={exitOpen
-            ? saving ? (operation === "delete" ? "Deleting visit record" : "Saving visit record")
-              : "Discard this record?"
-            : deleteOpen ? "Delete visit record?" : formWarning?.title}
-          message={exitOpen
-            ? saving ? "Please wait for the operation to finish."
-              : "Your unsaved changes will be lost if you leave."
-            : deleteOpen ? "This visit record will be removed from the timeline."
-              : formWarning?.message}
-          confirmLabel={exitOpen
-            ? (saving ? "Close" : "Discard changes")
-            : deleteOpen ? "Delete record" : "Close"}
+          open={
+            exitOpen ||
+            deleteOpen ||
+            Boolean(formWarning && dismissedWarning !== formWarning.message)
+          }
+          variant={
+            exitOpen
+              ? saving
+                ? "info"
+                : "warning"
+              : deleteOpen
+                ? "warning"
+                : (formWarning?.variant ?? "warning")
+          }
+          title={
+            exitOpen
+              ? saving
+                ? operation === "delete"
+                  ? "Deleting visit record"
+                  : "Saving visit record"
+                : "Discard this record?"
+              : deleteOpen
+                ? "Delete visit record?"
+                : formWarning?.title
+          }
+          message={
+            exitOpen
+              ? saving
+                ? "Please wait for the operation to finish."
+                : "Your unsaved changes will be lost if you leave."
+              : deleteOpen
+                ? "This visit record will be removed from the timeline."
+                : formWarning?.message
+          }
+          confirmLabel={
+            exitOpen
+              ? saving
+                ? "Close"
+                : "Discard changes"
+              : deleteOpen
+                ? "Delete record"
+                : "Close"
+          }
           cancelLabel={exitOpen ? "Keep editing" : "Cancel"}
-          onClose={exitOpen ? closeExitDialog
-            : deleteOpen ? () => setDeleteRequested(false)
-              : () => setDismissedWarning(formWarning?.message ?? "")}
-          onConfirm={exitOpen ? (saving ? undefined : leave) : deleteOpen ? deleteRecord : undefined}
+          onClose={
+            exitOpen
+              ? closeExitDialog
+              : deleteOpen
+                ? () => setDeleteRequested(false)
+                : () => setDismissedWarning(formWarning?.message ?? "")
+          }
+          onConfirm={
+            exitOpen
+              ? saving
+                ? undefined
+                : leave
+              : deleteOpen
+                ? deleteRecord
+                : undefined
+          }
         />
       </div>
     </div>
@@ -621,7 +841,9 @@ function Timeline({ share, vet, onEdit, highlightedRecordId }) {
   const records = (share.records ?? [])
     .filter((record) => share.topics.includes(record.topic))
     .sort((a, b) => {
-      const first = Number(String(b.id) === highlightedRecordId) - Number(String(a.id) === highlightedRecordId);
+      const first =
+        Number(String(b.id) === highlightedRecordId) -
+        Number(String(a.id) === highlightedRecordId);
       return first || b.date.localeCompare(a.date);
     });
 
@@ -714,8 +936,14 @@ export default function VetShared({ data, onSave, onDelete }) {
   const announcement = dismissedFeedbackKey === location.key ? null : feedback;
   const [dismissedNotice, setDismissedNotice] = useState("");
 
-  const vet = data?.vet ?? emptyVet;
-  const shares = (data?.shares ?? []).map((share) =>
+  const [previewStart] = useState(Date.now);
+  const preview =
+    import.meta.env.DEV && !data && params.get("preview") === "visits"
+      ? createVisitPreview(previewStart)
+      : null;
+  const visitData = data ?? preview;
+  const vet = visitData?.vet ?? emptyVet;
+  const shares = (visitData?.shares ?? []).map((share) =>
     serverStatus[share.id]
       ? { ...share, status: serverStatus[share.id] }
       : share,
@@ -753,8 +981,12 @@ export default function VetShared({ data, onSave, onDelete }) {
     } catch (failure) {
       if (failure?.status === 403 || failure?.status === 410) {
         const status = ["expired", "revoked"].includes(failure.reason)
-          ? failure.reason : "unavailable";
-        setServerStatus((current) => ({ ...current, [payload.shareId]: status }));
+          ? failure.reason
+          : "unavailable";
+        setServerStatus((current) => ({
+          ...current,
+          [payload.shareId]: status,
+        }));
       }
       throw failure;
     }
@@ -766,7 +998,9 @@ export default function VetShared({ data, onSave, onDelete }) {
 
     return {
       title: values.recordId ? "Record updated" : "Record added",
-      message: values.recordId ? "Your changes have been saved." : "The record was added to the timeline.",
+      message: values.recordId
+        ? "Your changes have been saved."
+        : "The record was added to the timeline.",
       highlightedRecordId: id == null ? undefined : String(id),
     };
   }
@@ -775,12 +1009,19 @@ export default function VetShared({ data, onSave, onDelete }) {
     const share = shares.find((item) => item.id === shareId);
     const status = access(share, Date.now());
     if (status !== "active") throw { status: 410, reason: status };
-    if (!vet.id || editor?.record?.id !== recordId || editor.record.authorId !== vet.id) {
+    if (
+      !vet.id ||
+      editor?.record?.id !== recordId ||
+      editor.record.authorId !== vet.id
+    ) {
       throw { status: 403 };
     }
 
     await runMutation(onDelete, { shareId, recordId });
-    return { title: "Visit record deleted", message: "The visit record was deleted." };
+    return {
+      title: "Visit record deleted",
+      message: "The visit record was deleted.",
+    };
   }
 
   function begin(share, record) {
@@ -792,7 +1033,11 @@ export default function VetShared({ data, onSave, onDelete }) {
   function closeEditor(result) {
     setEditor(null);
     if (editor && (actionNew || result)) {
-      navigate(shareLink(editor.share), {
+      const destination =
+        !result && params.get("from") === "visits"
+          ? "/vet/visit-records"
+          : shareLink(editor.share);
+      navigate(destination, {
         replace: true,
         state: result ? { visitFeedback: result } : null,
       });
@@ -800,27 +1045,35 @@ export default function VetShared({ data, onSave, onDelete }) {
   }
 
   const status = access(selected, now);
-  const notice = vet.status === "pending"
-    ? { title: "Approval pending", message: "Your account is awaiting approval." }
-    : actionNew && !editor && !active.length
+  const notice =
+    vet.status === "pending"
       ? {
-          title: "No active shares",
-          message: "No active shares. Ask an owner to share a pet's records to add a visit record.",
+          title: "Approval pending",
+          message: "Your account is awaiting approval.",
         }
-      : petId && !editor && status !== "active"
+      : actionNew && !editor && !active.length
         ? {
-            title: "Shared record unavailable",
-            message: status === "expired"
-              ? `Access to ${selected.petName}'s records has ended. Ask the owner to share again.`
-              : status === "revoked"
-                ? `The owner has stopped sharing ${selected.petName}'s records. Ask the owner to share again.`
-                : "This shared record is unavailable.",
+            title: "No active shares",
+            message:
+              "No active shares. Ask an owner to share a pet's records to add a visit record.",
           }
-        : null;
+        : petId && !editor && status !== "active"
+          ? {
+              title: "Shared record unavailable",
+              message:
+                status === "expired"
+                  ? `Access to ${selected.petName}'s records has ended. Ask the owner to share again.`
+                  : status === "revoked"
+                    ? `The owner has stopped sharing ${selected.petName}'s records. Ask the owner to share again.`
+                    : "This shared record is unavailable.",
+            }
+          : null;
 
   const notification = (
     <AlertDialog
-      open={Boolean(announcement || (notice && dismissedNotice !== notice.message))}
+      open={Boolean(
+        announcement || (notice && dismissedNotice !== notice.message),
+      )}
       variant={announcement ? "success" : "warning"}
       title={announcement?.title ?? notice?.title}
       message={announcement?.message ?? notice?.message}
@@ -836,143 +1089,158 @@ export default function VetShared({ data, onSave, onDelete }) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {notification}
-        <p role="alert" className={warning}>{notice.message}</p>
+        <p role="alert" className={warning}>
+          {notice.message}
+        </p>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 text-ink sm:px-6">
-      {notification}
-      {(petId || actionNew) && !editor && (
-        <Link
-          to={route}
-          className="mb-4 inline-flex min-h-11 items-center font-bold text-sage-700"
-        >
-          ← Shared records
-        </Link>
-      )}
+    <VetRecordsLayout>
+      <main className="mx-auto max-w-6xl px-4 py-8 text-ink sm:px-6">
+        {notification}
+        {(petId || actionNew) && !editor && (
+          <Link
+            to={params.get("from") === "visits" ? "/vet/visit-records" : route}
+            className="mb-4 inline-flex min-h-11 items-center font-bold text-sage-700"
+          >
+            ←{" "}
+            {params.get("from") === "visits"
+              ? "Visit Records"
+              : "Shared records"}
+          </Link>
+        )}
 
-      {actionNew && !editor && (
-        <section className={card}>
-          <h1 className="text-3xl font-bold">Add visit record</h1>
-          {active.length ? (
-            <form
-              className="mt-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (chosen) begin(chosen);
-              }}
-            >
-              <label>
-                Pet
-                <select
-                  className={field}
-                  value={chosen?.id ?? ""}
-                  onChange={(event) => setSelectedId(event.target.value)}
-                >
-                  <option value="" disabled>
-                    Select a pet
-                  </option>
-                  {active.map((share) => (
-                    <option key={share.id} value={share.id}>
-                      {share.petName} · {share.petId}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                className={`${button} mt-3`}
-                disabled={!chosen || access(chosen, now) !== "active"}
+        {actionNew && !editor && (
+          <section className={card}>
+            <h1 className="text-3xl font-bold">Add visit record</h1>
+            {active.length ? (
+              <form
+                className="mt-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (chosen) begin(chosen);
+                }}
               >
-                Continue
-              </button>
-            </form>
-          ) : (
-            <p role="alert" className={`${warning} mt-3`}>{notice.message}</p>
-          )}
-        </section>
-      )}
+                <label>
+                  Pet
+                  <select
+                    className={field}
+                    value={chosen?.id ?? ""}
+                    onChange={(event) => setSelectedId(event.target.value)}
+                  >
+                    <option value="" disabled>
+                      Select a pet
+                    </option>
+                    {active.map((share) => (
+                      <option key={share.id} value={share.id}>
+                        {share.petName} · {share.petId}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className={`${button} mt-3`}
+                  disabled={!chosen || access(chosen, now) !== "active"}
+                >
+                  Continue
+                </button>
+              </form>
+            ) : (
+              <p role="alert" className={`${warning} mt-3`}>
+                {notice.message}
+              </p>
+            )}
+          </section>
+        )}
 
-      {!petId && !actionNew && <ShareList shares={shares} now={now} />}
+        {!petId && !actionNew && <ShareList shares={shares} now={now} />}
 
-      {petId && !editor && status !== "active" && (
-        <p role="alert" className={warning}>{notice.message}</p>
-      )}
+        {petId && !editor && status !== "active" && (
+          <p role="alert" className={warning}>
+            {notice.message}
+          </p>
+        )}
 
-      {petId && status === "active" && !editor && (
-        <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Monogram name={selected.petName} />
-              <div className="min-w-0">
-                <h1 className="break-words text-3xl font-bold">
-                  {selected.petName}
-                </h1>
-                <p className="text-sm text-ink-soft">
-                  {[selected.breed, selected.age, selected.sex]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+        {petId && status === "active" && !editor && (
+          <>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <Monogram name={selected.petName} />
+                <div className="min-w-0">
+                  <h1 className="break-words text-3xl font-bold">
+                    {selected.petName}
+                  </h1>
+                  <p className="text-sm text-ink-soft">
+                    {[selected.breed, selected.age, selected.sex]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
               </div>
+              <AccessPill share={selected} now={now} />
             </div>
-            <AccessPill share={selected} now={now} />
-          </div>
 
-          <p className="mt-3 text-sm text-ink-soft">
-            Owner: {selected.owner} · Shared on {dateLabel(selected.shared_at)}
-          </p>
+            <p className="mt-3 text-sm text-ink-soft">
+              Owner: {selected.owner} · Shared on{" "}
+              {dateLabel(selected.shared_at)}
+            </p>
 
-          <div className="mt-5 grid items-start gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-            <details className={`${card} lg:hidden`}>
-              <summary className="cursor-pointer font-bold">
-                Shared with you
-              </summary>
-              <Permissions allowed={selected.topics} />
-            </details>
-            <aside className={`${card} hidden lg:block`}>
-              <h2 className="text-xl font-bold">Shared with you</h2>
-              <Permissions allowed={selected.topics} />
-            </aside>
-            <Timeline
-              key={selected.id}
-              share={selected}
-              vet={vet}
-              highlightedRecordId={feedback?.highlightedRecordId}
-              onEdit={(record) => begin(selected, record)}
-            />
-          </div>
+            <div className="mt-5 grid items-start gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+              <details className={`${card} lg:hidden`}>
+                <summary className="cursor-pointer font-bold">
+                  Shared with you
+                </summary>
+                <Permissions allowed={selected.topics} />
+              </details>
+              <aside className={`${card} hidden lg:block`}>
+                <h2 className="text-xl font-bold">Shared with you</h2>
+                <Permissions allowed={selected.topics} />
+              </aside>
+              <Timeline
+                key={selected.id}
+                share={selected}
+                vet={vet}
+                highlightedRecordId={feedback?.highlightedRecordId}
+                onEdit={(record) => begin(selected, record)}
+              />
+            </div>
 
-          <p className="mt-4 text-sm text-ink-soft">
-            You can only see what the owner chose to share. Information here is
-            for care purposes only.
-          </p>
+            <p className="mt-4 text-sm text-ink-soft">
+              You can only see what the owner chose to share. Information here
+              is for care purposes only.
+            </p>
 
-          <div className="sticky bottom-0 mt-4 border-t border-sage-200 bg-page pt-3 pb-3 lg:static lg:border-0">
-            <button
-              type="button"
-              className={`${button} w-full lg:w-auto`}
-              onClick={() => begin(selected)}
-            >
-              + Add visit record
-            </button>
-          </div>
-        </>
-      )}
+            <div className="sticky bottom-0 mt-4 border-t border-sage-200 bg-page pt-3 pb-3 lg:static lg:border-0">
+              <button
+                type="button"
+                className={`${button} w-full lg:w-auto`}
+                onClick={() => begin(selected)}
+              >
+                + Add visit record
+              </button>
+            </div>
+          </>
+        )}
 
-      {editorShare && (
-        <VisitForm
-          key={`${editorShare.id}:${editor.record?.id ?? "new"}`}
-          share={editorShare}
-          vet={vet}
-          now={now}
-          record={editor.record}
-          onSave={onSave ? save : undefined}
-          onDelete={onDelete ? removeRecord : undefined}
-          onClose={closeEditor}
-          onExit={() => setEditor(null)}
-        />
-      )}
-    </main>
+        {editorShare && (
+          <VisitForm
+            key={`${editorShare.id}:${editor.record?.id ?? "new"}`}
+            share={editorShare}
+            vet={vet}
+            now={now}
+            record={editor.record}
+            onSave={onSave ? save : undefined}
+            onDelete={onDelete ? removeRecord : undefined}
+            onClose={closeEditor}
+            onExit={() => setEditor(null)}
+            backLabel={
+              params.get("from") === "visits" ? "Visit Records" : undefined
+            }
+          />
+        )}
+      </main>
+    </VetRecordsLayout>
   );
 }

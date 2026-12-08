@@ -37,6 +37,7 @@ import NearbyClinics from "./pages/owner/NearbyClinics";
 import OwnerAccount from "./pages/owner/OwnerAccount";
 import VetDashboard from "./pages/vet/VetDashboard";
 import VetShared from "./pages/vet/VetShared";
+import VetVisitRecords from "./pages/vet/VetVisitRecords";
 
 function Page({ title }) {
   return (
@@ -137,6 +138,8 @@ export default function App() {
                     <VetDashboard />
                   ) : link.path === "/vet/shared" ? (
                     <VetShared />
+                  ) : link.path === "/vet/visit-records" ? (
+                    <VetVisitRecords />
                   ) : (
                     <Page title={link.label} />
                   )
