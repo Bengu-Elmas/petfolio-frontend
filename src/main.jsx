@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider, useMatch } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, useLocation, useMatch } from "react-router-dom";
 import App from "./App.jsx";
 import Footer from "./components/Footer.jsx";
 import "./index.css";
@@ -9,7 +9,12 @@ export function SiteFooter() {
   const loginRoute = useMatch("/login");
   const signupRoute = useMatch("/signup");
 
-  return loginRoute || signupRoute ? null : <Footer />;
+  const { pathname } = useLocation();
+
+  if (loginRoute || signupRoute) return null;
+
+  const isPanelPage = /^\/(owner|vet|admin|app)(\/|$)/.test(pathname);
+  return <Footer compact={isPanelPage} />;
 }
 
 const router = createBrowserRouter([

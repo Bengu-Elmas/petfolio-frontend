@@ -29,6 +29,9 @@ export default function AlertDialog({
   onConfirm,
   confirmLabel = "OK",
   cancelLabel = "Cancel",
+  children,
+  confirmDisabled = false,
+  destructive = false,
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -70,12 +73,14 @@ export default function AlertDialog({
         </p>
       )}
 
+      {children && <div className="mt-4">{children}</div>}
+
       <div className="mt-5 flex flex-wrap justify-end gap-2">
         {onConfirm && (
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-xl bg-sage-100 px-4 font-bold text-sage-800 hover:bg-sage-200"
+            className={`min-h-11 rounded-xl px-4 font-bold text-sage-800 ${destructive ? "border border-sage-300 bg-band hover:bg-sage-100" : "bg-sage-100 hover:bg-sage-200"}`}
           >
             {cancelLabel}
           </button>
@@ -84,7 +89,8 @@ export default function AlertDialog({
         <button
           type="button"
           onClick={onConfirm ?? onClose}
-          className="min-h-11 rounded-xl bg-evergreen px-4 font-bold text-white hover:bg-forest"
+          disabled={confirmDisabled}
+          className={`min-h-11 rounded-xl px-4 font-bold text-white disabled:opacity-50 ${destructive ? "bg-danger hover:brightness-90" : "bg-evergreen hover:bg-forest"}`}
         >
           {confirmLabel}
         </button>

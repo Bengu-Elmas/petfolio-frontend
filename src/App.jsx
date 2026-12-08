@@ -39,6 +39,9 @@ import VetDashboard from "./pages/vet/VetDashboard";
 import VetShared from "./pages/vet/VetShared";
 import VetVisitRecords from "./pages/vet/VetVisitRecords";
 import VetAccount from "./pages/vet/VetAccount";
+import AdminUsers from "./pages/admin/AdminUsers";
+import { mockAdminUsers } from "./pages/admin/mockAdminUsers";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function Page({ title }) {
   return (
@@ -61,7 +64,7 @@ function ArticleScrollToTop() {
 }
 
 export default function App() {
-  const [role, setRole] = useState("veterinarian");
+  const [role, setRole] = useState("admin");
   const [account, setAccount] = useState({
     name: "",
     email: "",
@@ -143,6 +146,15 @@ export default function App() {
                     <VetVisitRecords />
                   ) : link.path === "/vet/account" ? (
                     <VetAccount onLogout={handleLogout} />
+                  ) : link.path === "/admin/dashboard" ? (
+                    <AdminDashboard
+                      users={import.meta.env.DEV ? mockAdminUsers : undefined}
+                      adminName={import.meta.env.DEV ? "Zehra" : undefined}
+                    />
+                  ) : link.path === "/admin/users" ? (
+                    <AdminUsers
+                      users={import.meta.env.DEV ? mockAdminUsers : undefined}
+                    />
                   ) : (
                     <Page title={link.label} />
                   )

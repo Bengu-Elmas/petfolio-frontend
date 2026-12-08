@@ -50,7 +50,7 @@ export default function Header({ role = null, onLogout }) {
         className="h-1 bg-linear-to-r from-sage-400 to-sage-600"
       />
 
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between px-4 py-4 sm:px-6 xl:flex-nowrap xl:gap-6 xl:px-8 xl:py-5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between px-4 py-4 sm:px-6 lg:px-8 xl:flex-nowrap xl:gap-6 xl:py-5">
         <Link
           to="/home"
           onClick={closeMenu}

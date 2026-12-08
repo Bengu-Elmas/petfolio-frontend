@@ -46,26 +46,52 @@ function backToTop() {
   window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 }
 
-export default function Footer() {
+function FooterBrand() {
+  return (
+    <a
+      href="/home"
+      className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-logo text-3xl font-semibold underline-offset-4 motion-safe:hover:underline ${focus}`}
+    >
+      <span className="grid size-12 place-items-center rounded-xl bg-sage-50">
+        <img
+          src="/petfolio_logo.png"
+          alt=""
+          className="size-10 object-contain"
+        />
+      </span>
+      PetFolio
+    </a>
+  );
+}
+
+function LegalLinks({ className = "" }) {
+  return (
+    <nav aria-label="Legal" className={`flex gap-5 ${className}`}>
+      <Link to="/privacy" className={link}>Privacy</Link>
+      <Link to="/terms" className={link}>Terms</Link>
+    </nav>
+  );
+}
+
+export default function Footer({ compact = false }) {
+  if (compact) {
+    return (
+      <footer className="bg-evergreen font-sans text-sage-100">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-6 lg:px-8">
+          <FooterBrand />
+          <LegalLinks />
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="bg-evergreen font-sans text-base font-normal">
       <div className="text-sage-100">
         <div className={container}>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:py-12 lg:grid-cols-12 lg:py-16">
             <div className="col-span-2 lg:col-span-4">
-              <a
-                href="/home"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-logo text-3xl font-semibold underline-offset-4 motion-safe:hover:underline ${focus}`}
-              >
-                <span className="grid size-12 place-items-center rounded-xl bg-sage-50">
-                  <img
-                    src="/petfolio_logo.png"
-                    alt=""
-                    className="size-10 object-contain"
-                  />
-                </span>
-                PetFolio
-              </a>
+              <FooterBrand />
               <p className="mt-4 max-w-[24em] leading-relaxed text-sage-200">
                 Health, care and guidance for your beloved companion, all in one
                 place.
@@ -92,14 +118,7 @@ export default function Footer() {
               <small className="text-sm">
                 © {new Date().getFullYear()} PetFolio. All rights reserved.
               </small>
-              <div className="flex gap-5 lg:ml-auto">
-                <Link to="/privacy" className={link}>
-                  Privacy
-                </Link>
-                <Link to="/terms" className={link}>
-                  Terms
-                </Link>
-              </div>
+              <LegalLinks className="lg:ml-auto" />
               <button
                 type="button"
                 onClick={backToTop}
