@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <symbol id="paw" viewBox="24 24 24 24">
+      <ellipse cx="31.163" cy="32.299" rx="5.49" ry="4.211" transform="matrix(0.90994100 -0.41473700 -0.02699700 1.11127700 5.78912172 16.55853731)" />
+      <ellipse cx="31.163" cy="32.299" rx="5.49" ry="4.211" transform="matrix(-0.90994100 -0.41473700 0.02699700 1.11127700 65.63347228 16.55493931)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.252" ry="3.132" transform="matrix(0.99723100 0.07436100 0.07355000 1.00826100 -2.62766217 -0.81617030)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.252" ry="3.132" transform="matrix(-0.99723100 0.07436100 -0.07355000 1.00826100 74.34081097 -0.64577034)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.469" ry="2.936" transform="matrix(-0.40596600 0.91388800 0.75001400 0.77487100 19.19512144 -20.61476693)" />
+      <ellipse cx="27.703" cy="33.525" rx="3.481" ry="2.988" transform="matrix(-0.48611700 0.87389400 0.67766500 0.83887700 29.25458998 -21.67330637)" />
+    </symbol>
+  </defs>
+
+  <svg x="88%" y="12" width="13%" height="180" viewBox="0 0 80 80">
+    <g opacity=".16">
+      <path d="M32 3 58 12v19l-5 11-21 19L11 42 6 31V12z" transform="translate(8 8)"
+        fill="none" stroke="#476641" stroke-width="1.8" stroke-linejoin="round"/>
+      <use href="#paw" x="22" y="23" width="36" height="36" fill="#476641"/>
+    </g>
+  </svg>
+
+  <svg x="1%" y="100%" width="68" height="68" viewBox="0 0 68 68" overflow="visible">
+    <use href="#paw" x="8" y="-80" width="44" height="44" fill="#5a7f50"
+      opacity=".16" transform="rotate(-18 30 -58)"/>
+  </svg>
+  <svg x="4%" y="100%" width="54" height="54" viewBox="0 0 54 54" overflow="visible">
+    <use href="#paw" x="10" y="-124" width="32" height="32" fill="#5a7f50"
+      opacity=".13" transform="rotate(15 26 -108)"/>
+  </svg>
+</svg>

@@ -40,8 +40,9 @@ import VetShared from "./pages/vet/VetShared";
 import VetVisitRecords from "./pages/vet/VetVisitRecords";
 import VetAccount from "./pages/vet/VetAccount";
 import AdminUsers from "./pages/admin/AdminUsers";
-import { mockAdminUsers } from "./pages/admin/mockAdminUsers";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminVetsClinics from "./pages/admin/AdminVetsClinics";
+import AdminAccount from "./pages/admin/AdminAccount";
 
 function Page({ title }) {
   return (
@@ -147,14 +148,13 @@ export default function App() {
                   ) : link.path === "/vet/account" ? (
                     <VetAccount onLogout={handleLogout} />
                   ) : link.path === "/admin/dashboard" ? (
-                    <AdminDashboard
-                      users={import.meta.env.DEV ? mockAdminUsers : undefined}
-                      adminName={import.meta.env.DEV ? "Zehra" : undefined}
-                    />
+                    <AdminDashboard />
                   ) : link.path === "/admin/users" ? (
-                    <AdminUsers
-                      users={import.meta.env.DEV ? mockAdminUsers : undefined}
-                    />
+                    <AdminUsers />
+                  ) : link.path === "/admin/clinics" ? (
+                    <AdminVetsClinics />
+                  ) : link.path === "/admin/account" ? (
+                    <AdminAccount onLogout={handleLogout} />
                   ) : (
                     <Page title={link.label} />
                   )

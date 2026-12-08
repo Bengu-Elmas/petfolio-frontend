@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AlertDialog from "../../components/AlertDialog";
 import {
@@ -7,7 +7,9 @@ import {
   AdminPage,
   AdminStatus,
   AdminTable,
-  AdminToasts,
+  AdminRowIdentity,
+  AdminFilterChip,
+  AdminListToolbar,
 } from "./AdminUI";
 
 const roles = {
@@ -37,9 +39,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 });
 
 function parseDate(value) {
-  return new Date(typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? `${value}T00:00:00`
-    : value);
+  return new Date(
+    typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      ? `${value}T00:00:00`
+      : value,
+  );
 }
 
 function displayDate(value) {
@@ -59,34 +63,10 @@ function displayLastActive(value) {
   return displayDate(value);
 }
 
-function userInitial(name) {
-  return name?.trim().replace(/^(?:Dr|Prof)\.?\s+/i, "").trim()
-    .charAt(0).toLocaleUpperCase("tr-TR") || "?";
-}
-
 function UserIdentity({ user, onOpen }) {
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(user.id)}
-      aria-haspopup="dialog"
-      className="flex min-h-11 max-w-full items-center gap-3 text-left after:absolute after:inset-0 after:cursor-pointer after:content-['']"
-    >
-      <span
-        aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-sage-200 font-bold text-sage-800"
-      >
-        {userInitial(user.name)}
-      </span>
-      <span className="min-w-0">
-        <span className="block break-words font-bold text-ink hover:underline">
-          {user.name || "Unnamed user"}
-        </span>
-        <span className="block break-all text-xs text-ink-soft">
-          {user.email || "—"}
-        </span>
-      </span>
-    </button>
+    <AdminRowIdentity name={user.name || "Unnamed user"} secondary={user.email || "—"}
+      onOpen={() => onOpen(user.id)} />
   );
 }
 
@@ -137,7 +117,9 @@ export default function AdminUsers({
   const [query, setQuery] = useState("");
   const [params] = useSearchParams();
   const incomingRole = params.get("role");
-  const [role, setRole] = useState(() => Object.hasOwn(roles, incomingRole) ? incomingRole : "");
+  const [role, setRole] = useState(() =>
+    Object.hasOwn(roles, incomingRole) ? incomingRole : "",
+  );
   const [status, setStatus] = useState("");
   const [sort, setSort] = useState(null);
   const [page, setPage] = useState(1);
@@ -146,10 +128,7 @@ export default function AdminUsers({
   const [typedName, setTypedName] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
-  const [toasts, setToasts] = useState([]);
-  const dismissToast = useCallback((id) => {
-    setToasts((current) => current.filter((item) => item.id !== id));
-  }, []);
+  const [successNotice, setSuccessNotice] = useState(null);
 
   const chips = [
     { label: "All", role: "", status: "" },
@@ -186,7 +165,8 @@ export default function AdminUsers({
 
   filtered.sort((a, b) => {
     if (!sort) {
-      const priority = Number(b.status === "pending") - Number(a.status === "pending");
+      const priority =
+        Number(b.status === "pending") - Number(a.status === "pending");
       if (priority) return priority;
     }
 
@@ -253,14 +233,17 @@ export default function AdminUsers({
     setSelectedId(id);
   }
 
-  const isSelf = currentAdminId != null && String(selected?.id) === String(currentAdminId);
+  const isSelf =
+    currentAdminId != null && String(selected?.id) === String(currentAdminId);
   const inactive = selected?.status === "deactivated";
   const protectedAdmin =
-    selected?.role === "admin" && !inactive && (activeAdminCount == null || activeAdminCount <= 1);
+    selected?.role === "admin" &&
+    !inactive &&
+    (activeAdminCount == null || activeAdminCount <= 1);
   const canRemoveAccess = currentAdminId != null && !isSelf && !protectedAdmin;
   const actionLabel = inactive ? "Reactivate" : "Deactivate";
-  const nameConfirmed = !confirmation?.destructive ||
-    typedName.trim() === selected?.name?.trim();
+  const nameConfirmed =
+    !confirmation?.destructive || typedName.trim() === selected?.name?.trim();
 
   function ask(label, message, execute, success, destructive = false) {
     setTypedName("");
@@ -277,8 +260,7 @@ export default function AdminUsers({
     try {
       await action.execute(userId);
       setSelectedId(null);
-      const id = crypto.randomUUID();
-      setToasts((current) => [...current, { id, message: action.success }].slice(-3));
+      setSuccessNotice(action.success);
     } catch {
       setFeedback("We couldn’t complete this action. Try again.");
     } finally {
@@ -290,54 +272,80 @@ export default function AdminUsers({
     <>
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink">
         Role
-        <select value={role} className={fieldClass}
-          onChange={(event) => setFilter(setRole, event.target.value)}>
+        <select
+          value={role}
+          className={fieldClass}
+          onChange={(event) => setFilter(setRole, event.target.value)}
+        >
           <option value="">All roles</option>
-          {Object.entries(roles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(roles).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </label>
       <label className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold text-ink">
         Status
-        <select value={status} className={fieldClass}
-          onChange={(event) => setFilter(setStatus, event.target.value)}>
+        <select
+          value={status}
+          className={fieldClass}
+          onChange={(event) => setFilter(setStatus, event.target.value)}
+        >
           <option value="">All statuses</option>
-          {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(statuses).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
       </label>
     </>
   );
 
   return (
-    <AdminPage title="Users" description="All users registered on PetFolio." wide
-      action={onInviteAdmin && <button type="button" onClick={onInviteAdmin} className={buttonClass}>+ Invite admin</button>}>
-      <div aria-label="Quick filters" role="group" className="mb-4 flex gap-2 overflow-x-auto p-1">
+    <AdminPage
+      title="Users"
+      description="All users registered on PetFolio."
+      wide
+      showBackground
+      action={
+        onInviteAdmin && (
+          <button type="button" onClick={onInviteAdmin} className={buttonClass}>
+            + Invite admin
+          </button>
+        )
+      }
+    >
+      <div
+        aria-label="Quick filters"
+        role="group"
+        className="mb-4 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {chips.map((chip) => {
-          const count = users.filter((user) =>
-            (!chip.role || user.role === chip.role) && (!chip.status || user.status === chip.status),
+          const count = users.filter(
+            (user) =>
+              (!chip.role || user.role === chip.role) &&
+              (!chip.status || user.status === chip.status),
           ).length;
           const active = role === chip.role && status === chip.status;
           return (
-            <button key={chip.label} type="button" aria-pressed={active}
-              onClick={() => { setRole(chip.role); setStatus(chip.status); setPage(1); }}
-              className={`min-h-11 shrink-0 rounded-full border border-sage-200 px-3 text-sm font-bold ${active ? "bg-evergreen text-page" : "bg-band text-sage-800 hover:bg-sage-100"}`}>
+            <AdminFilterChip key={chip.label} active={active} type="button"
+              aria-pressed={active} onClick={() => {
+                setRole(chip.role);
+                setStatus(chip.status);
+                setPage(1);
+              }}>
               {chip.label} ({count})
-            </button>
+            </AdminFilterChip>
           );
         })}
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-3 md:flex-nowrap">
-        <label className="block w-full max-w-md md:flex-1">
-          <span className="sr-only">Search by name or email</span>
-          <input type="search" value={query} placeholder="Search by name or email"
-            onChange={(event) => setFilter(setQuery, event.target.value)} className={fieldClass} />
-        </label>
-        <div className="hidden flex-1 gap-3 md:flex">{filters}</div>
-      </div>
-      <details className="mb-5 rounded-xl border border-sage-200 bg-band p-3 md:hidden">
-        <summary className="min-h-8 cursor-pointer font-bold text-ink">Filters</summary>
-        <div className="mt-2 grid gap-3 min-[400px]:grid-cols-2">{filters}</div>
-      </details>
+      <AdminListToolbar query={query} onSearch={(value) => setFilter(setQuery, value)}
+        placeholder="Search by name or email">
+        {filters}
+      </AdminListToolbar>
 
       {loading ? (
         <div
@@ -377,7 +385,9 @@ export default function AdminUsers({
             label="Registered users"
             columns={columns}
             rows={rows}
-            rowClass={(user) => user.status === "pending" ? "bg-paw-200/30" : ""}
+            rowClass={(user) =>
+              user.status === "pending" ? "bg-paw-200/30" : ""
+            }
             rowAction={<span aria-hidden="true">View ›</span>}
             renderMobileRow={(user) => (
               <>
@@ -386,7 +396,8 @@ export default function AdminUsers({
                   <AdminStatus label={statuses[user.status] ?? "Unknown"} />
                 </div>
                 <p className="mt-3 text-sm text-ink-soft">
-                  {roles[user.role] ?? "—"} · Joined {displayDate(user.joinedAt)}
+                  {roles[user.role] ?? "—"} · Joined{" "}
+                  {displayDate(user.joinedAt)}
                 </p>
               </>
             )}
@@ -399,27 +410,29 @@ export default function AdminUsers({
             <p className="text-sm text-ink-soft">
               Showing {offset + 1}–{offset + rows.length} of {filtered.length}
             </p>
-            {pageCount > 1 && <div className="flex items-center gap-3">
-              <button
-                type="button"
-                className={buttonClass}
-                disabled={currentPage === 1}
-                onClick={() => setPage(currentPage - 1)}
-              >
-                Previous
-              </button>
-              <span className="text-sm text-ink-soft">
-                {currentPage} / {pageCount}
-              </span>
-              <button
-                type="button"
-                className={buttonClass}
-                disabled={currentPage === pageCount}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Next
-              </button>
-            </div>}
+            {pageCount > 1 && (
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={currentPage === 1}
+                  onClick={() => setPage(currentPage - 1)}
+                >
+                  Previous
+                </button>
+                <span className="text-sm text-ink-soft">
+                  {currentPage} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={currentPage === pageCount}
+                  onClick={() => setPage(currentPage + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </nav>
         </>
       )}
@@ -427,61 +440,149 @@ export default function AdminUsers({
       <AdminDrawer
         open={Boolean(selected)}
         title={selected?.name || "User details"}
-        onClose={() => { if (!busy) setSelectedId(null); }}
+        onClose={() => {
+          if (!busy) setSelectedId(null);
+        }}
       >
         {selected && (
           <>
             <UserDetails user={selected} />
-            <section aria-label="Account actions" className="mt-6 space-y-3 border-t border-sage-200 pt-4">
-              {feedback && <p role="alert" className="rounded-xl bg-paw-200/40 p-3 text-sm text-paw-ink">{feedback}</p>}
-              {!onResetPassword && !onDeactivateUser && !onReactivateUser && !onDeleteUser && (
-                <p className="rounded-xl bg-sage-100 p-3 text-sm text-ink-soft">Account actions will be available when the account service is connected.</p>
+            <section
+              aria-label="Account actions"
+              className="mt-6 space-y-3 border-t border-sage-200 pt-4"
+            >
+              {feedback && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-paw-200/40 p-3 text-sm text-paw-ink"
+                >
+                  {feedback}
+                </p>
               )}
+              {!onResetPassword &&
+                !onDeactivateUser &&
+                !onReactivateUser &&
+                !onDeleteUser && (
+                  <p className="rounded-xl bg-sage-100 p-3 text-sm text-ink-soft">
+                    Account actions will be available when the account service
+                    is connected.
+                  </p>
+                )}
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={buttonClass} disabled={busy || !onResetPassword || !selected.email}
-                  onClick={() => ask("Send password reset email", `Send a password reset email to ${selected.email}?`, onResetPassword, `Password reset email sent to ${selected.email}.`)}>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={busy || !onResetPassword || !selected.email}
+                  onClick={() =>
+                    ask(
+                      "Send password reset email",
+                      `Send a password reset email to ${selected.email}?`,
+                      onResetPassword,
+                      {
+                        title: "Password reset email sent",
+                        message: `The reset link was sent to ${selected.email}.`,
+                      },
+                    )
+                  }
+                >
                   Send password reset email
                 </button>
                 {(inactive || !isSelf) && (
-                  <button type="button" className={buttonClass}
-                    disabled={busy || (inactive ? !onReactivateUser : !onDeactivateUser || !canRemoveAccess)}
-                    onClick={() => ask(`${actionLabel} user`, inactive
-                      ? `${selected.name} will be able to sign in again.`
-                      : `${selected.name} will no longer be able to sign in. Their pets and records are kept.`,
-                    inactive ? onReactivateUser : onDeactivateUser, `${selected.name} was ${inactive ? "reactivated" : "deactivated"}.`)}>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={
+                      busy ||
+                      (inactive
+                        ? !onReactivateUser
+                        : !onDeactivateUser || !canRemoveAccess)
+                    }
+                    onClick={() =>
+                      ask(
+                        `${actionLabel} user`,
+                        inactive
+                          ? `${selected.name} will be able to sign in again.`
+                          : `${selected.name} will no longer be able to sign in. Their pets and records are kept.`,
+                        inactive ? onReactivateUser : onDeactivateUser,
+                        {
+                          title: inactive
+                            ? "User reactivated"
+                            : "User deactivated",
+                          message: `${selected.name} was ${inactive ? "reactivated" : "deactivated"}.`,
+                        },
+                      )
+                    }
+                  >
                     {actionLabel}
                   </button>
                 )}
               </div>
               {!isSelf && (
-                <button type="button" className={`${buttonClass} border-paw-300 text-paw-ink`}
-                  disabled={busy || !onDeleteUser || !canRemoveAccess || !selected.name?.trim()}
-                  onClick={() => ask("Delete user", "This permanently deletes the account and its data. This can’t be undone.", onDeleteUser, `${selected.name} was deleted.`, true)}>
+                <button
+                  type="button"
+                  className={`${buttonClass} border-paw-300 text-paw-ink`}
+                  disabled={
+                    busy ||
+                    !onDeleteUser ||
+                    !canRemoveAccess ||
+                    !selected.name?.trim()
+                  }
+                  onClick={() =>
+                    ask(
+                      "Delete user",
+                      `Are you sure you want to delete ${selected.name}? This permanently deletes the account and its data. This can’t be undone.`,
+                      onDeleteUser,
+                      {
+                        title: "User deleted",
+                        message: `${selected.name} was deleted.`,
+                      },
+                      true,
+                    )
+                  }
+                >
                   Delete user
                 </button>
               )}
               {!isSelf && protectedAdmin && activeAdminCount != null && (
-                <p className="text-sm text-ink-soft">At least one active admin must remain.</p>
+                <p className="text-sm text-ink-soft">
+                  At least one active admin must remain.
+                </p>
               )}
             </section>
           </>
         )}
       </AdminDrawer>
 
-      <AlertDialog open={Boolean(confirmation && selected)} variant="warning"
-        title={confirmation?.label} message={confirmation?.message}
-        confirmLabel={confirmation?.label} destructive={confirmation?.destructive}
+      <AlertDialog
+        open={Boolean(confirmation && selected)}
+        variant="warning"
+        title={confirmation?.label}
+        message={confirmation?.message}
+        confirmLabel={confirmation?.label}
+        destructive={confirmation?.destructive}
         confirmDisabled={!nameConfirmed || busy}
-        onClose={() => setConfirmation(null)} onConfirm={runAction}>
+        onClose={() => setConfirmation(null)}
+        onConfirm={runAction}
+      >
         {confirmation?.destructive && (
           <label className="block text-sm font-bold text-ink">
             Type {selected?.name} to confirm
-            <input value={typedName} onChange={(event) => setTypedName(event.target.value)}
-              autoComplete="off" className={`mt-2 ${fieldClass}`} />
+            <input
+              value={typedName}
+              onChange={(event) => setTypedName(event.target.value)}
+              autoComplete="off"
+              className={`mt-2 ${fieldClass}`}
+            />
           </label>
         )}
       </AlertDialog>
-      <AdminToasts items={toasts} onDismiss={dismissToast} />
+      <AlertDialog
+        open={Boolean(successNotice)}
+        variant="success"
+        title={successNotice?.title}
+        message={successNotice?.message}
+        onClose={() => setSuccessNotice(null)}
+      />
     </AdminPage>
   );
 }

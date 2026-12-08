@@ -1,27 +1,10 @@
 import { useState } from "react";
 import { Building2, Mail, MapPin, Phone, Trash2, UserPen } from "lucide-react";
+import AccountField from "../../components/AccountField";
 import AccountSecurity from "../../components/AccountSecurity";
 import AlertDialog from "../../components/AlertDialog";
 
 const cardClass = "rounded-3xl border border-sage-200 bg-band p-5 sm:p-7";
-
-const inputClass =
-  "min-h-12 w-full rounded-xl border border-sage-200 bg-page py-2 pl-11 pr-4 text-base font-normal text-ink";
-
-function AccountField({ label, icon: Icon, ...inputProps }) {
-  return (
-    <label className="block min-w-0 text-sm font-bold text-ink">
-      {label}
-      <span className="relative mt-2 block">
-        <Icon
-          aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-sage-700"
-        />
-        <input {...inputProps} className={inputClass} />
-      </span>
-    </label>
-  );
-}
 
 export default function OwnerAccount({ account, onSave, onLogout, onChangePassword, onRequestEmailChange }) {
   const [saved, setSaved] = useState(false);
@@ -116,7 +99,7 @@ export default function OwnerAccount({ account, onSave, onLogout, onChangePasswo
           onChange={() => setSaved(false)}
         >
           <section className={cardClass}>
-            <h2 className="text-xl font-bold text-ink">Profile</h2>
+            <h2 className="text-xl font-bold text-ink [font-variant-ligatures:none]">Profile</h2>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <AccountField
