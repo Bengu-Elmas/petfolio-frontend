@@ -1,4 +1,4 @@
-import LegalPage from "../components/LegalPage";
+import LegalPage, { LegalCallout, LegalTable } from "../components/LegalPage";
 
 const sections = [
   {
@@ -7,7 +7,7 @@ const sections = [
     body: (
       <>
         <p>PetFolio is a university project for organising pet records and managing access to them. This notice explains what the current browser preview uses and what information the account and record features are designed to handle.</p>
-        <p>The preview is for testing with example information. Account registration and sign-in are not connected to an account service in this version.</p>
+        <p>The preview is for testing with example information. Please do not enter real personal information or real health records. Account registration and sign-in are not connected to an account service in this version.</p>
       </>
     ),
   },
@@ -15,12 +15,20 @@ const sections = [
     id: "information",
     heading: "Information entered in PetFolio",
     body: (
-      <ul>
-        <li><strong>Accounts and preferences.</strong> Name, email or work email, account role, city and district at registration, and a password in the sign-in or registration form. Depending on the role, profile settings can also include an optional phone number, preferred clinic, emergency contact name and phone, and reminder or notification preferences.</li>
-        <li><strong>Veterinary and clinic details.</strong> Clinic name and location, professional registration number if provided, professional title, display name and optional specialty. The administration interface can also use account and approval status, clinic assignments, clinic requests and relevant dates.</li>
-        <li><strong>Pets and care.</strong> Pet name, species, breed, birth date or estimated age, sex, reproductive status and optional photo. Owners may also enter identifying features, microchip number, weight, diet, allergies, medications, visit and vaccination history, care notes and supporting files.</li>
-        <li><strong>Sharing choices.</strong> The records selected for a share, the link’s expiration, changes to access and the fields the owner chooses to show on a QR tag.</li>
-      </ul>
+      <>
+        <p>What you enter depends on your role and the features you use.</p>
+        <LegalTable
+          caption="Information entered by feature and how it is used"
+          columns={["Type", "What may be entered", "Used for"]}
+          rows={[
+            ["Accounts and preferences", "Name, email or work email, role, city, district and password. Optional fields include a phone number, preferred clinic, emergency contact and notification preferences.", "Signing in, nearby clinics and reminders"],
+            ["Veterinary and clinic details", "Clinic and location, professional registration number if supplied, title, display name, specialty, approval status and clinic assignments or requests.", "Verification and clinic assignment"],
+            ["Pets and care", "Name, species, breed, birth date or estimated age, sex, reproductive status, photo, identifying features, microchip number, weight, diet, allergies, medication, care history, notes and supporting files.", "Pet profiles and the care timeline"],
+            ["Visit records", "Date, type, title, note and next due date entered by a veterinarian with active access.", "The pet’s care history"],
+            ["Sharing choices", "Selected records, expiry, changes to access and fields the owner enables on the QR tag.", "Controlling who can see each record"],
+          ]}
+        />
+      </>
     ),
   },
   {
@@ -31,24 +39,52 @@ const sections = [
     ),
   },
   {
-    id: "sharing",
-    heading: "Shared records and public QR tags",
+    id: "access",
+    heading: "Who can see what",
     body: (
       <>
-        <p>When you generate a record-sharing link, it includes the records and details you select. Treat the link as sensitive. A recipient may be able to forward it or keep a copy of what they have already seen. Links created in PetFolio can have a duration of up to 48 hours. You can stop a share before it expires.</p>
-        <p>A QR tag is designed for public viewing and shows the Pet ID. Depending on what you enable or write, it may also show the pet’s name, a contact phone number, an address, a microchip number, identifying features or an owner’s note. Check the preview before printing or sharing the tag. Only show contact details you are authorised to publish.</p>
-        <p>The veterinary interface is designed to give approved veterinarians access to records shared with them. The admin interface is for account, clinic and verification management.</p>
+        <p>The table describes how access is designed to work when account services are connected.</p>
+        <LegalTable
+          caption="Access by role"
+          columns={["Information", "Pet owner", "Veterinarian", "Admin", "Anyone with the QR"]}
+          rows={[
+            ["Own account details", "Yes", "Yes", "Yes", "No"],
+            ["Pet health records", "Own pets", "Only records shared by the owner, until access ends", "No", "No"],
+            ["Pet name and QR contact details", "Own pets", "Only if shared", "No access through pet records", "Only fields the owner enabled"],
+            ["Accounts, clinics and approvals", "No", "Own profile", "Yes", "No"],
+          ]}
+        />
       </>
     ),
   },
   {
-    id: "storage",
-    heading: "Browser storage and retention",
+    id: "sharing",
+    heading: "Shared records and public QR tags",
     body: (
       <>
-        <p>The current preview can keep pet profiles, health entries, tag settings and generated shares in this browser’s local site storage. Those records are browser-specific. Clearing site data removes the locally stored copies and may make links created in this preview unavailable. This can also affect your ability to recover the records.</p>
-        <p>A share’s access expiry controls how long it can be opened. It does not set a retention period for the underlying record or copies already made by recipients. Server retention and deletion procedures will be documented before a hosted service accepts real account and pet data.</p>
+        <p>A sharing link includes the records and details you select. Links default to 24 hours and can last up to 48 hours. You can stop a share before it expires. Once it ends, the veterinarian can no longer use that share to view records or add new ones.</p>
+        <LegalCallout warning>
+          <strong>Treat sharing links as sensitive.</strong> A recipient may forward a link or keep a copy of what they have already seen.
+        </LegalCallout>
+        <p>A public QR tag shows the Pet ID. Depending on your settings, it can also show the pet’s name, a phone number, an address, a microchip number, identifying features or a note. Pet health records are shared separately.</p>
+        <LegalCallout>
+          <strong>Check the QR preview before printing or sharing the tag.</strong> Only show contact details you are authorised to publish.
+        </LegalCallout>
       </>
+    ),
+  },
+  {
+    id: "retention",
+    heading: "Retention and deletion",
+    body: (
+      <p>A share’s expiry controls how long it can be opened. The underlying record and any copies already made by recipients may remain after access ends. Server retention and deletion procedures will be documented before a hosted service accepts real account and pet data.</p>
+    ),
+  },
+  {
+    id: "storage",
+    heading: "Browser storage",
+    body: (
+      <p>The preview can keep pet profiles, health entries, tag settings and generated shares in this browser’s local site storage. Clearing site data removes those local copies and may make links created in the preview unavailable.</p>
     ),
   },
   {
@@ -70,6 +106,11 @@ const sections = [
         <p>The data controller’s identity, request channel, lawful bases, hosting arrangements, recipients and any international transfers will be set out in the launch notice once the deployment is confirmed. See the <a href="https://www.kvkk.gov.tr/Icerik/2036/Ilgili-Kisinin-Haklari">Turkish Personal Data Protection Authority’s guide to data subject rights</a> for more information.</p>
       </>
     ),
+  },
+  {
+    id: "changes",
+    heading: "Changes to this notice",
+    body: <p>This notice may change as PetFolio develops. The last updated date at the top identifies the current version.</p>,
   },
 ];
 

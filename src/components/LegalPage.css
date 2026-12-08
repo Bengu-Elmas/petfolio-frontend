@@ -1,0 +1,47 @@
+@media print {
+  body:has(.legal-page) :is(header:not(.legal-header), footer, .legal-screen-only) {
+    display: none !important;
+  }
+
+  body:has(.legal-page),
+  .legal-page,
+  .legal-page .legal-content {
+    background: white !important;
+    color: black !important;
+  }
+
+  .legal-page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .legal-page .legal-layout {
+    display: block;
+  }
+
+  .legal-page .legal-content {
+    border: 0;
+    padding: 0;
+  }
+
+  .legal-page :is(h1, h2, h3, caption) {
+    break-after: avoid;
+  }
+
+  .legal-page .legal-table-scroll {
+    overflow: visible;
+  }
+
+  .legal-page table {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-page thead {
+    display: table-header-group;
+  }
+
+  .legal-page :is(tr, aside) {
+    break-inside: avoid;
+  }
+}

@@ -496,6 +496,41 @@ export default function AuthPage() {
                     />
                   </div>
 
+                  <div className="mt-5 rounded-xl border border-sage-200 bg-sage-50 px-4 py-3">
+                    <p id="signup-legal-info" className="text-sm text-ink-soft">
+                      Before creating your account, read our{" "}
+                      <Link
+                        to="/terms"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-sage-800 underline underline-offset-4"
+                        aria-label="Terms of Use (opens in a new tab)"
+                      >
+                        Terms of Use
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        to="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-sage-800 underline underline-offset-4"
+                        aria-label="Privacy Policy (opens in a new tab)"
+                      >
+                        Privacy Policy
+                      </Link>.
+                    </p>
+                    <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-ink">
+                      <input
+                        type="checkbox"
+                        name="acceptedTerms"
+                        required
+                        aria-describedby="signup-legal-info"
+                        className="size-5 shrink-0 accent-evergreen"
+                      />
+                      I agree to the Terms of Use.
+                    </label>
+                  </div>
+
                   <button type="submit" className={`mt-5 ${submitClass}`}>
                     <img src="/paw.svg" alt="" className="size-5 shrink-0" />
                     <span>Create account</span>
@@ -568,6 +603,16 @@ export default function AuthPage() {
                     {loginStatus}
                   </p>
                 </form>
+              )}
+              {!isSignUp && (
+                <nav aria-label="Legal" className="mt-3 flex flex-wrap items-center gap-x-5">
+                  <Link to="/privacy" className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-700 underline-offset-4 hover:underline">
+                    Privacy Policy
+                  </Link>
+                  <Link to="/terms" className="inline-flex min-h-11 items-center text-sm font-semibold text-sage-700 underline-offset-4 hover:underline">
+                    Terms of Use
+                  </Link>
+                </nav>
               )}
             </div>
           </section>

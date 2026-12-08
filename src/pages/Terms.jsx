@@ -1,4 +1,4 @@
-import LegalPage from "../components/LegalPage";
+import LegalPage, { LegalCallout } from "../components/LegalPage";
 
 const sections = [
   {
@@ -14,7 +14,26 @@ const sections = [
     body: (
       <>
         <p>Use your own account and provide accurate information when an account service is available. Keep your sign-in details private. If you notice unauthorised access or information entered under your name that you did not provide, report it through the support channel when available.</p>
-        <p>Veterinary accounts are intended for veterinary professionals. Use your own professional details and access only the records you have been authorised to view. Record access is for the care purpose for which it was shared.</p>
+      </>
+    ),
+  },
+  {
+    id: "veterinary-accounts",
+    heading: "Veterinary accounts and verification",
+    body: (
+      <>
+        <p>Veterinary accounts are for veterinary professionals. Use your own professional details and keep your clinic information accurate. The veterinary workflow requires approval before access to shared records.</p>
+        <p>Access records only for the care purpose for which they were shared. Obtain the owner’s permission before copying or forwarding them.</p>
+      </>
+    ),
+  },
+  {
+    id: "visit-records",
+    heading: "Records veterinarians add",
+    body: (
+      <>
+        <p>Veterinarians are responsible for the accuracy of their entries. The visit form shows the name and clinic recorded as the author.</p>
+        <p>New entries can be added only while the share is active. When an owner stops the share or it expires, access ends.</p>
       </>
     ),
   },
@@ -22,9 +41,16 @@ const sections = [
     id: "your-records",
     heading: "Records you add",
     body: (
+      <p>Keep information accurate and up to date. Upload photos or documents only when you have permission. Tell any emergency contacts how you plan to use their details and share only what is needed.</p>
+    ),
+  },
+  {
+    id: "sharing",
+    heading: "Sharing and QR tags",
+    body: (
       <>
-        <p>Keep information you enter as accurate and current as you can. Upload or share documents and photos only when you have permission. If you enter an emergency contact or anyone else’s details, tell them how you intend to use them and share only what is needed.</p>
-        <p>Review who can see a record before sharing. Send sharing links only to intended recipients, stop shares when access is no longer needed and check the fields exposed on a QR tag before printing or displaying it. A recipient may retain a copy that you cannot withdraw through PetFolio.</p>
+        <p>Review who can see your records before sharing them. Send links only to intended recipients and stop access when it is no longer needed. A recipient may keep a copy you cannot withdraw through PetFolio.</p>
+        <LegalCallout><strong>Check what your QR tag shows before printing it.</strong> Anyone who scans the tag can see the fields you made public.</LegalCallout>
       </>
     ),
   },
@@ -32,7 +58,10 @@ const sections = [
     id: "health-information",
     heading: "Veterinary care",
     body: (
-      <p>PetFolio helps you keep records and follow up on care. Articles, dates, reminders and records in the app do not replace veterinary advice, diagnosis or treatment. Confirm care decisions, appointment dates and prescriptions directly with your veterinarian. In an emergency, contact a veterinarian or emergency clinic directly.</p>
+      <>
+        <p>PetFolio helps you keep records and follow up on care. Articles, reminders and records cannot replace veterinary advice, diagnosis or treatment. Confirm care decisions, appointment dates and prescriptions with your veterinarian.</p>
+        <LegalCallout warning><strong>In an emergency, contact a veterinarian or an emergency clinic directly.</strong></LegalCallout>
+      </>
     ),
   },
   {
@@ -47,6 +76,11 @@ const sections = [
     ),
   },
   {
+    id: "artwork",
+    heading: "Artwork and ownership",
+    body: <p>Original PetFolio illustrations and icons drawn by Bengü Elmas are her copyrighted artwork. Ask for permission before reusing or redistributing them.</p>,
+  },
+  {
     id: "availability",
     heading: "Availability and external services",
     body: (
@@ -55,6 +89,11 @@ const sections = [
         <p>Nearby Clinics opens an external map service. Confirm clinic hours, availability and location with the clinic before visiting. External sites have their own terms and privacy policies.</p>
       </>
     ),
+  },
+  {
+    id: "changes",
+    heading: "Changes to these terms",
+    body: <p>These terms may change as PetFolio develops. The last updated date at the top identifies the current version.</p>,
   },
 ];
 

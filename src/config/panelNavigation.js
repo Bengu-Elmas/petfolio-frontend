@@ -75,11 +75,6 @@ export const panelNavigation = {
         icon: "/veterinarians_n_clinics.svg",
       },
       {
-        label: "System Settings",
-        path: "/admin/settings",
-        icon: "/settings.svg",
-      },
-      {
         label: "Account",
         path: "/admin/account",
         icon: "/account.svg",
