@@ -5,6 +5,7 @@ PetFolio is a university design project that helps pet owners organise care info
 ## Contents
 
 - [User roles and features](#user-roles-and-features)
+- [Registration and legal pages](#registration-and-legal-pages)
 - [Technology stack](#technology-stack)
 - [Getting started](#getting-started)
 - [Application routes](#application-routes)
@@ -36,17 +37,23 @@ PetFolio is a university design project that helps pet owners organise care info
 - **Vets & Clinics** provides workflows for veterinarian approvals, clinic assignments, clinic management, and clinic requests. Dashboard links can open the relevant section or record.
 - **Account** uses the shared profile and security components and includes administrator notification preferences.
 
+## Registration and legal pages
+
+- The registration form links to the Terms of Use and Privacy Policy. Both open in a separate tab so users can return to the same form. The Terms of Use checkbox is required to submit the form.
+- Privacy Policy includes a data inventory and a role-by-role access table. Both legal pages include a short summary, section navigation and a print layout that hides application navigation.
+- The two legal pages link to each other and remain accessible from the site footer.
+
 ## Technology stack
 
-| Technology                    | Usage                                                  |
-| ----------------------------- | ------------------------------------------------------ |
-| React 19, JavaScript, and JSX | Screens, forms, and interface state                    |
-| Vite 8                        | Development server and production builds               |
-| React Router 7                | Application routes and role-based navigation           |
-| Tailwind CSS 4                | Design tokens and responsive layouts                   |
-| Lucide React and Motion       | Icons and interface animations                         |
-| qrcode and jsPDF              | QR code generation and PDF export for selected records |
-| ESLint                        | JavaScript and React Hooks checks                      |
+| Technology | Usage |
+| --- | --- |
+| React 19, JavaScript, and JSX | Screens, forms, and interface state |
+| Vite 8 | Development server and production builds |
+| React Router 7 | Application routes and role-based navigation |
+| Tailwind CSS 4 | Design tokens and responsive layouts |
+| Lucide React and Motion | Icons and interface animations |
+| qrcode and jsPDF | QR code generation and PDF export for selected records |
+| ESLint | JavaScript and React Hooks checks |
 
 ## Getting started
 
@@ -73,26 +80,26 @@ Choose `"owner"`, `"veterinarian"`, or `"admin"`, then open that role’s dashbo
 
 ### Commands
 
-| Command           | Description                                |
-| ----------------- | ------------------------------------------ |
-| `npm run dev`     | Starts the development server              |
-| `npm run build`   | Writes a production build to `dist/`       |
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Writes a production build to `dist/` |
 | `npm run preview` | Serves the latest production build locally |
-| `npm run lint`    | Runs ESLint across the frontend            |
+| `npm run lint` | Runs ESLint across the frontend |
 
 ## Application routes
 
-| Area                         | Routes                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| Public pages                 | `/home`, `/about`, `/articles`, `/privacy`, `/terms`                                        |
-| Login and registration       | `/login`, `/signup`                                                                         |
-| Pet owner panel              | `/owner/dashboard`, `/owner/pets`, `/owner/calendar`, `/owner/clinics`, `/owner/account`    |
-| Pet creation and profile     | `/app/pets/new`, `/app/pets/:petId`                                                         |
-| Veterinary panel             | `/vet/dashboard`, `/vet/shared`, `/vet/shared/:petId`, `/vet/visit-records`, `/vet/account` |
-| Admin panel                  | `/admin/dashboard`, `/admin/users`, `/admin/clinics`, `/admin/account`                      |
-| Public QR and record sharing | `/pet-id/:code`, `/share/pets/:token`                                                       |
+| Area | Routes |
+| --- | --- |
+| Public pages | `/home`, `/about`, `/articles`, `/privacy`, `/terms` |
+| Login and registration | `/login`, `/signup` |
+| Pet owner panel | `/owner/dashboard`, `/owner/pets`, `/owner/calendar`, `/owner/clinics`, `/owner/account` |
+| Pet creation and profile | `/app/pets/new`, `/app/pets/:petId` |
+| Veterinary panel | `/vet/dashboard`, `/vet/shared`, `/vet/shared/:petId`, `/vet/visit-records`, `/vet/account` |
+| Admin panel | `/admin/dashboard`, `/admin/users`, `/admin/clinics`, `/admin/account` |
+| Public QR and record sharing | `/pet-id/:code`, `/share/pets/:token` |
 
-The menu reserves `/admin/settings` for System Settings, whose scope is still under review. For static deployments, configure the host to serve `index.html` for client-side routes so direct links and page refreshes work.
+For static deployments, configure the host to serve `index.html` for client-side routes so direct links and page refreshes work.
 
 ## Project structure
 
