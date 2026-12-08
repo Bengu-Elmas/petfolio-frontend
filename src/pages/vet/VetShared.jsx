@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 import { isPetDate, localDate, localDateInput } from "../owner/petProfileData";
 import AlertDialog from "../../components/AlertDialog";
-import { createVisitPreview, shareAccess as access } from "./vetVisitData";
+import { shareAccess as access } from "./vetVisitData";
 import { Trash2 } from "lucide-react";
 import VetRecordsLayout from "./VetRecordsLayout";
 
@@ -936,14 +936,8 @@ export default function VetShared({ data, onSave, onDelete }) {
   const announcement = dismissedFeedbackKey === location.key ? null : feedback;
   const [dismissedNotice, setDismissedNotice] = useState("");
 
-  const [previewStart] = useState(Date.now);
-  const preview =
-    import.meta.env.DEV && !data && params.get("preview") === "visits"
-      ? createVisitPreview(previewStart)
-      : null;
-  const visitData = data ?? preview;
-  const vet = visitData?.vet ?? emptyVet;
-  const shares = (visitData?.shares ?? []).map((share) =>
+  const vet = data?.vet ?? emptyVet;
+  const shares = (data?.shares ?? []).map((share) =>
     serverStatus[share.id]
       ? { ...share, status: serverStatus[share.id] }
       : share,

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import AlertDialog from "../../components/AlertDialog";
 import { localDate } from "../owner/petProfileData";
 import { VisitForm } from "./VetShared";
-import { createVisitPreview, shareAccess } from "./vetVisitData";
+import { shareAccess } from "./vetVisitData";
 import VetRecordsLayout from "./VetRecordsLayout";
 
 const types = ["Visit", "Vaccination", "Treatment", "Note"];
@@ -175,7 +175,6 @@ export default function VetVisitRecords({ data, onSave, onDelete }) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [now, setNow] = useState(Date.now);
-  const [previewStart] = useState(Date.now);
   const [outcomes, setOutcomes] = useState({});
   const [notification, setNotification] = useState(null);
   const [dismissedWarning, setDismissedWarning] = useState(null);
@@ -185,16 +184,14 @@ export default function VetVisitRecords({ data, onSave, onDelete }) {
     return () => window.clearInterval(timer);
   }, []);
 
-  const preview = import.meta.env.DEV && !data;
-  const dataset = data ?? (preview ? createVisitPreview(previewStart) : null);
-  const vet = dataset?.vet;
+  const vet = data?.vet;
   const pending = vet?.status === "pending";
   const shareById = new Map(
-    (dataset?.shares ?? []).map((share) => [share.id, share]),
+    (data?.shares ?? []).map((share) => [share.id, share]),
   );
-  const visits = (
-    preview && params.get("state") === "empty" ? [] : (dataset?.visits ?? [])
-  ).filter((visit) => vet?.id && visit.authorId === vet.id);
+  const visits = (data?.visits ?? []).filter(
+    (visit) => vet?.id && visit.authorId === vet.id,
+  );
 
   function effectiveShare(visit) {
     const share = shareById.get(visit.shareId);
@@ -257,7 +254,7 @@ export default function VetVisitRecords({ data, onSave, onDelete }) {
           (timestamp(a.visit.created_at) || 0),
     );
 
-  const addLink = `/vet/shared?action=new&from=visits${preview ? "&preview=visits" : ""}`;
+  const addLink = "/vet/shared?action=new&from=visits";
 
   function closeEditor(feedback) {
     if (feedback) setNotification(feedback);
